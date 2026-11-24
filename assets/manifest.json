@@ -8,8 +8,8 @@
   "browser_specific_settings": {
     "gecko": {
       "id": "findnow@pegenau.de",
-      "strict_max_version": "140.*",
-      "strict_min_version": "128.0"
+      "strict_max_version": "153.*",
+      "strict_min_version": "140.0"
     }
   },
   "default_locale": "de",
@@ -36,7 +36,7 @@
   "icons": {
     "64": "chrome/content/images/findnow.png"
   },
-  "manifest_version": 2,
+  "manifest_version": 3,
   "message_display_action": {
     "default_icon": "chrome/content/images/findnow.png",
     "default_title": "__MSG_messageDisplayActionTitle__",
@@ -49,17 +49,9 @@
     "page": "chrome/content/ui/options.html"
   },
   "permissions": [
-    "accountsRead",
-    "compose",
-    "downloads",
-    "idle",
     "messagesDelete",
-    "messagesModify",
-    "messagesMove",
     "messagesRead",
-    "storage",
-    "tabs",
-    "theme"
+    "storage"
   ],
-  "version": "4.3"
+  "version": "5.0"
 }

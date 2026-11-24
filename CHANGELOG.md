@@ -1,0 +1,47 @@
+# Changelog
+
+All notable changes to the FindNow Thunderbird add-on are documented here.
+The format is based on [Keep a Changelog](https://keepachangelog.com/).
+Older versions: see the
+[version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
+
+## [5.0] — Unreleased
+
+Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
+
+### Changed
+
+- **Manifest V3.** The add-on now uses Manifest V3 and requires Thunderbird
+  **140 ESR or newer** (tested to load on 153 ESR). The background runs as a
+  non-persistent event page and keeps no state in memory.
+- The edit-subject dialog loads the message and the settings itself (the
+  message ID is passed in the dialog URL), so it no longer depends on the
+  background staying alive while the dialog is open.
+- Moving a saved email to the trash is now an undoable user action and still
+  honors the account's deletion settings; emails already in the trash are left
+  alone (detected via the MV3 `specialUse` folder property).
+
+- **Fewer permissions.** The add-on now only requests the permissions it
+  actually uses (`messagesRead`, `messagesDelete`, `storage`). The unused
+  `accountsRead`, `compose`, `downloads`, `idle`, `messagesModify`,
+  `messagesMove`, `tabs` and `theme` permissions were removed.
+
+### Build
+
+- **The add-on package is now built reproducibly.** Every file in the XPI gets a
+  fixed timestamp and fixed permissions (`SOURCE_DATE_EPOCH` overrides the
+  timestamp), so building the same source again yields a byte-identical file.
+- `package-lock.json` is committed (the `.npmrc` with `package-lock=false` was
+  removed), so a build from the source code resolves the same dependency
+  versions as the shipped add-on.
+- `addons-linter` added as a devDependency; new npm scripts `typecheck` and
+  `lint:addon`.
+- Dev container: Debian 12 with Thunderbird 153.4.0 ESR; the broken
+  `built/Findnow.xpi` bind mount was removed. New `redeploy.sh` installs the
+  built XPI permanently into the dev container's profile and restarts
+  Thunderbird.
+
+## [4.3]
+
+- Fix a wrong call, remove unused code.
+- Remember the last used directory.

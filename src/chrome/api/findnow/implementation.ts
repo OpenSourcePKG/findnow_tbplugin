@@ -1,11 +1,9 @@
 import {
     BrowsingContext,
-    ChromeUtils as ChUt,
     Components as C,
     ExtensionMail,
     IExtensionAPI,
     nsIMsgDBHdr,
-    PathUtils as ph,
     Services as S
 } from 'mozilla-webext-types';
 import {IFindnow} from './IFindnow';
@@ -17,19 +15,11 @@ import {UtilsWriter} from './inc/Utils/UtilsWriter';
 declare const Components: C;
 declare const Services: S;
 declare const ExtensionAPI: any;
-declare const ChromeUtils: ChUt;
-declare let PathUtils: ph | { join: (...args: string[]) => string; };
 
 const {
     classes: Cc,
     interfaces: Ci
 } = Components;
-
-if (!PathUtils) {
-    const {OS} = ChromeUtils.import('resource://gre/modules/osfile.jsm');
-
-    PathUtils = OS.Path;
-}
 
 /**
  * Findnow implementations.

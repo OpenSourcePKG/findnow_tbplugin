@@ -1,6 +1,6 @@
 {
   "name": "findnow_tbplugin",
-  "version": "4.3.0",
+  "version": "5.0.0",
   "description": "FindNow Plugin for Thunderbird",
   "main": "index.js",
   "scripts": {

@@ -1,6 +1,7 @@
-![Version](https://img.shields.io/badge/Version-4.2-blue)
+![Version](https://img.shields.io/badge/Version-5.0-blue)
 [![License: GPL 3.0](https://img.shields.io/badge/License-GPL%203.0-red.png)](https://opensource.org/licenses/GPL-3.0)
-![Tunderbird: 128.0 - 140.*](https://img.shields.io/badge/Thunderbird-128.0--140.*-brightgreen)
+![Thunderbird: 140.0 - 153.*](https://img.shields.io/badge/Thunderbird-140.0--153.*-brightgreen)
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)
 ![Webpack](https://img.shields.io/badge/Webpack-yes-yellow)
 ![Grunt](https://img.shields.io/badge/Grunt-yes-yellow)
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/OpenSourcePKG/findnow_tbplugin)
@@ -23,12 +24,13 @@ This is a project of Pegenau GmbH & Co. KG
 https://www.pegenau.de/
 
 ### Version
-* 128 - 140.*
+* Thunderbird 140 ESR - 153.*
+* Manifest V3
 
 # Developer environment
 ## Docker
 ```shell
-docker-compose up
+docker compose up
 ```
 You can now access the Thunderbird via [http://localhost:8080](http://localhost:8080).
 
@@ -42,12 +44,25 @@ npm install
 Webpack recreates the code with the typescript compiler and puts it together correctly.
 
 ## Grunt
-Now I add Gruntfile, it has a build Task for creating ```Findnow.xpi```. 
+The Gruntfile builds the unpacked add-on into ```dist/``` and the package ```built/FindNow-<version>.xpi```.
+The XPI is built reproducibly: the same source always yields a byte-identical file.
 
 Open the Terminal:
 ```shell
-grunt default
+npx grunt
 ```
+
+## Checks
+```shell
+npm run typecheck   # TypeScript type-check
+npm run lint:addon  # addons-linter on dist/
+```
+
+## Redeploy into the dev container
+```shell
+./redeploy.sh
+```
+Builds the add-on, installs it permanently into the Thunderbird profile of the running container and restarts Thunderbird, so the add-on settings survive restarts.
 
 # FAQ
 ### How find current used Profile

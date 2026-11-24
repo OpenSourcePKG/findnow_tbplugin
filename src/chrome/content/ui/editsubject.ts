@@ -1,57 +1,35 @@
+import {MessageHeader} from 'mozilla-webext-types';
 import {FindnowBrowser} from '../../api/findnow/FindnowBrowser';
-import {SendMessageEditSubject} from '../inc/SendMessageEditSubject';
+import {EmlSaver} from '../inc/Mail/EmlSaver';
 import {Settings} from '../inc/Settings';
-import {SubjectBuilder} from '../inc/Subject/SubjectBuilder';
-import {SubjectBuilderFormat} from '../inc/Subject/SubjectBuilderFormat';
-import {Folder} from '../inc/Utils/Folder';
-import {Path} from '../inc/Utils/Path';
+import {FindnowOptions} from '../inc/Types/FindnowOptions';
 import {Subject} from '../inc/Utils/Subject';
 import {Translation} from '../inc/Utils/Translation';
 
 declare const browser: FindnowBrowser;
 
 /**
- * Edit subject dialog.
+ * Edit subject dialog. The message ID comes from the URL (?messageId=).
  */
 export class Editsubject {
 
     /**
-     * Data from the background.
-     * @member {SendMessageEditSubject|null}
+     * The message to save.
+     * @member {MessageHeader|null}
      */
-    protected static _data: SendMessageEditSubject|null;
+    protected static _header: MessageHeader|null = null;
 
     /**
-     * Set the Message data from the Background. Fill the formular by data.
-     * @param {SendMessageEditSubject} data
+     * The settings.
+     * @member {FindnowOptions|null}
      */
-    public static async setMsgData(data: SendMessageEditSubject): Promise<void> {
-        Editsubject._data = data;
-
-        const subText = window.document.getElementById('subject_text') as HTMLInputElement | null;
-
-        if (subText) {
-            subText.value = await Subject.getSubject(data.header.id);
-        }
-    }
+    protected static _settings: FindnowOptions|null = null;
 
     /**
-     * On load by the browser, load setting and to the formular.
+     * On load: read the message ID, load message and settings, fill the form.
      */
     public static async onLoad(): Promise<void> {
-        console.log('Findnow::Editsubject: onLoad');
-
-        const settings = await new Settings().get();
-
-        if (settings) {
-            const mTt = document.getElementById('move_to_trash') as HTMLInputElement|null;
-
-            if (mTt) {
-                if (settings.move_to_trash) {
-                    mTt.setAttribute('checked', 'true');
-                }
-            }
-        }
+        Translation.lang();
 
         const btnSave = document.getElementById('editsubject_save') as HTMLButtonElement|null;
         const btnCancel = document.getElementById('editsubject_cancel') as HTMLButtonElement|null;
@@ -62,80 +40,55 @@ export class Editsubject {
             };
         }
 
+        const messageId = Number(new URLSearchParams(window.location.search).get('messageId'));
+
+        if (!Number.isInteger(messageId) || messageId <= 0) {
+            console.error('Findnow::Editsubject: missing or invalid messageId');
+            window.close();
+            return;
+        }
+
+        Editsubject._header = await browser.messages.get(messageId);
+        Editsubject._settings = await new Settings().get();
+
+        const mTt = document.getElementById('move_to_trash') as HTMLInputElement|null;
+
+        if (mTt && Editsubject._settings.move_to_trash) {
+            mTt.checked = true;
+        }
+
+        const subText = document.getElementById('subject_text') as HTMLInputElement|null;
+
+        if (subText) {
+            subText.value = await Subject.getSubject(messageId);
+        }
+
         if (btnSave) {
             btnSave.onclick = async(): Promise<void> => {
+                btnSave.disabled = true;
                 await Editsubject.save();
             };
         }
-
-        Translation.lang();
-
-        // send the window manager, we are ready for incoming data
-        browser.runtime.sendMessage({status: 'loaded'}).then();
     }
 
     /**
-     * Save all data from formular in the memory and start the eml saving.
+     * Save the email with the edited subject and close the dialog.
      */
     public static async save(): Promise<void> {
-        console.log('Findnow::Editsubject: save');
-
         const mTt = document.getElementById('move_to_trash') as HTMLInputElement|null;
-        const subText = window.document.getElementById('subject_text') as HTMLInputElement|null;
+        const subText = document.getElementById('subject_text') as HTMLInputElement|null;
 
-        if (Editsubject._data) {
-            const fileDest = await Folder.getSaveFolder(Editsubject._data.settings);
-
-            if (fileDest === '') {
-                window.close();
-                return;
+        if (Editsubject._header && Editsubject._settings) {
+            try {
+                await EmlSaver.save(
+                    Editsubject._header,
+                    Editsubject._settings,
+                    subText ? subText.value : '',
+                    mTt ? mTt.checked : false
+                );
+            } catch (e) {
+                console.error('Findnow::Editsubject: saving the email failed', e);
             }
-
-            const filename = await SubjectBuilder.buildFilename(Editsubject._data.header.id, {
-                subject: subText ? subText.value : '',
-                dirPath: fileDest,
-                filenames_toascii: true,
-                cutFilename: true,
-                use_abbreviation: Editsubject._data.settings.use_filename_abbreviation,
-                abbreviation: Editsubject._data.settings.filename_abbreviation,
-                add_time_to_name: Editsubject._data.settings.export_filenames_addtime,
-                cutSubject: true,
-                filenameFormat: SubjectBuilderFormat.SIMPLE,
-                use_iso_date: true,
-                pattern: ''
-            });
-
-            let newfile = `${filename}.eml`;
-
-            if (fileDest !== '') {
-                newfile = await Path.join(fileDest, newfile);
-            }
-
-            const msgContent = await browser.messages.getRaw(Editsubject._data.header.id) as string;
-
-            if (await browser.findnow.saveTo(Editsubject._data.header.id, {
-                savefile: newfile,
-                content: msgContent
-            })) {
-                if (mTt ? mTt.checked : false) {
-                    if (Editsubject._data.header.folder && Editsubject._data.header.folder.type !== 'trash') {
-                        browser.messages.delete([Editsubject._data.header.id], false);
-                    }
-                }
-            }
-
-            window.close();
-        }
-    }
-
-    /**
-     * Cancel the dialog (close).
-     */
-    public static async cancel(): Promise<void> {
-        if ((window as any).arguments) {
-            const retVals = (window as any).arguments[0];
-
-            retVals.resulte = false;
         }
 
         window.close();
@@ -143,29 +96,6 @@ export class Editsubject {
 
 }
 
-/**
- * Add async on load event.
- */
-(async(): Promise<void> => {
-    console.log('Findnow::Editsubject: addEventListener');
-    window.addEventListener('load', Editsubject.onLoad, false);
-})();
-
-/**
- * Add runtime onMessage event. Wait from the background of the mail message header.
- */
-browser.runtime.onMessage.addListener((message, sender) => {
-    console.log('Findnow::Editsubject: runtime.onMessage');
-    console.log(message);
-    console.log(sender);
-
-    const manifest = browser.runtime.getManifest();
-
-    if (sender.id && (sender.id === manifest.browser_specific_settings.gecko!.id)) {
-        const esMsg = message as SendMessageEditSubject;
-
-        Editsubject.setMsgData(esMsg).then();
-    } else {
-        console.error(`Findnow::Editsubject: unknown sender id '${sender.id}' !== '${manifest.browser_specific_settings.gecko!.id}'`);
-    }
-});
+window.addEventListener('load', () => {
+    Editsubject.onLoad().then();
+}, false);
