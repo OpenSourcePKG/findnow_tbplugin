@@ -1,10 +1,25 @@
 {
-  "author": "",
+  "name": "findnow_tbplugin",
+  "version": "4.3.0",
   "description": "FindNow Plugin for Thunderbird",
+  "main": "index.js",
+  "scripts": {
+    "lint:addon": "addons-linter dist",
+    "typecheck": "tsc --noEmit -p src/tsconfig.json",
+    "npm-check-updates": "npm-check-updates"
+  },
+  "keywords": [],
+  "author": "Pegenau GmbH & Co. KG",
+  "license": "GPL3",
+  "repository": {
+    "type": "git",
+    "url": "https://git.pegenau.de/pkg/findnow_tbplugin.git"
+  },
   "devDependencies": {
     "@types/node": "^18.17.11",
     "@typescript-eslint/eslint-plugin": "^6.4.1",
     "@typescript-eslint/parser": "^6.4.1",
+    "addons-linter": "^10.15.0",
     "eslint": "^8.47.0",
     "eslint-plugin-jsdoc": "^46.5.0",
     "eslint-plugin-prefer-arrow": "^1.2.3",
@@ -23,17 +38,5 @@
     "util": "^0.12.4",
     "webpack": "^5.88.2",
     "webpack-cli": "^5.1.4"
-  },
-  "keywords": [],
-  "license": "GPL3",
-  "main": "index.js",
-  "name": "findnow_tbplugin",
-  "repository": {
-    "type": "git",
-    "url": "https://git.pegenau.de/pkg/findnow_tbplugin.git"
-  },
-  "scripts": {
-    "npm-check-updates": "npm-check-updates"
-  },
-  "version": "1.0.0"
+  }
 }

@@ -1,17 +1,15 @@
-version: '3.1'
-
 services:
   thunderbird:
-    image: thunderbird_findnow_addon_128_esr
+    image: thunderbird_findnow_addon_153_4_0esr
     build:
       context: ./thunderbird/
       dockerfile: Dockerfile
     container_name: thunderbird_findnow_addon
     volumes:
       - thunderbirddata:/data
-      - ./built/Findnow.xpi:/data/Findnow.xpi
+      # The unpacked add-on is loaded from /data/findnow via about:debugging,
+      # or installed permanently with ./redeploy.sh.
       - ./dist/:/data/findnow
-      #- ./dist:/data/.thunderbird/Og3joltt.default/extensions/findnow@pegenau.de/
     ports:
       - "127.0.0.1:8080:8080"
 
