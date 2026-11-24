@@ -1,101 +1,49 @@
-import {MessageHeader} from 'mozilla-webext-types';
-import {FindnowBrowser} from '../../api/findnow/FindnowBrowser';
-import {EmlSaver} from '../inc/Mail/EmlSaver';
-import {Settings} from '../inc/Settings';
-import {FindnowOptions} from '../inc/Types/FindnowOptions';
-import {Subject} from '../inc/Utils/Subject';
-import {Translation} from '../inc/Utils/Translation';
+import {getFullSubject} from '../inc/Mail';
+import {saveMessageAsEml} from '../inc/SaveEml';
+import {loadSettings} from '../inc/Settings';
+import {translatePage} from '../inc/Translation';
 
-declare const browser: FindnowBrowser;
+const byId = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 /**
  * Edit subject dialog. The message ID comes from the URL (?messageId=).
  */
-export class Editsubject {
+const init = async(): Promise<void> => {
+    translatePage();
 
-    /**
-     * The message to save.
-     * @member {MessageHeader|null}
-     */
-    protected static _header: MessageHeader|null = null;
+    const subjectInput = byId<HTMLInputElement>('subject_text');
+    const trashCheckbox = byId<HTMLInputElement>('move_to_trash');
+    const saveButton = byId<HTMLButtonElement>('editsubject_save');
 
-    /**
-     * The settings.
-     * @member {FindnowOptions|null}
-     */
-    protected static _settings: FindnowOptions|null = null;
+    byId<HTMLButtonElement>('editsubject_cancel').onclick = (): void => window.close();
 
-    /**
-     * On load: read the message ID, load message and settings, fill the form.
-     */
-    public static async onLoad(): Promise<void> {
-        Translation.lang();
+    const messageId = Number(new URLSearchParams(window.location.search).get('messageId'));
 
-        const btnSave = document.getElementById('editsubject_save') as HTMLButtonElement|null;
-        const btnCancel = document.getElementById('editsubject_cancel') as HTMLButtonElement|null;
-
-        if (btnCancel) {
-            btnCancel.onclick = (): void => {
-                window.close();
-            };
-        }
-
-        const messageId = Number(new URLSearchParams(window.location.search).get('messageId'));
-
-        if (!Number.isInteger(messageId) || messageId <= 0) {
-            console.error('Findnow::Editsubject: missing or invalid messageId');
-            window.close();
-            return;
-        }
-
-        Editsubject._header = await browser.messages.get(messageId);
-        Editsubject._settings = await new Settings().get();
-
-        const mTt = document.getElementById('move_to_trash') as HTMLInputElement|null;
-
-        if (mTt && Editsubject._settings.move_to_trash) {
-            mTt.checked = true;
-        }
-
-        const subText = document.getElementById('subject_text') as HTMLInputElement|null;
-
-        if (subText) {
-            subText.value = await Subject.getSubject(messageId);
-        }
-
-        if (btnSave) {
-            btnSave.onclick = async(): Promise<void> => {
-                btnSave.disabled = true;
-                await Editsubject.save();
-            };
-        }
+    if (!Number.isInteger(messageId) || messageId <= 0) {
+        console.error('FindNow: edit subject dialog without a valid messageId');
+        window.close();
+        return;
     }
 
-    /**
-     * Save the email with the edited subject and close the dialog.
-     */
-    public static async save(): Promise<void> {
-        const mTt = document.getElementById('move_to_trash') as HTMLInputElement|null;
-        const subText = document.getElementById('subject_text') as HTMLInputElement|null;
+    const header = await browser.messages.get(messageId);
+    const settings = await loadSettings();
 
-        if (Editsubject._header && Editsubject._settings) {
-            try {
-                await EmlSaver.save(
-                    Editsubject._header,
-                    Editsubject._settings,
-                    subText ? subText.value : '',
-                    mTt ? mTt.checked : false
-                );
-            } catch (e) {
-                console.error('Findnow::Editsubject: saving the email failed', e);
-            }
+    trashCheckbox.checked = settings.move_to_trash;
+    subjectInput.value = await getFullSubject(header);
+
+    saveButton.onclick = async(): Promise<void> => {
+        saveButton.disabled = true;
+
+        try {
+            await saveMessageAsEml(header, settings, subjectInput.value, trashCheckbox.checked);
+        } catch (e) {
+            console.error('FindNow: saving the email failed', e);
         }
 
         window.close();
-    }
-
-}
+    };
+};
 
 window.addEventListener('load', () => {
-    Editsubject.onLoad().then();
-}, false);
+    init().then();
+});

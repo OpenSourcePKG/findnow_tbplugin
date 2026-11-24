@@ -1,237 +1,129 @@
-import {
-    BrowsingContext,
-    Components as C,
-    ExtensionMail,
-    IExtensionAPI,
-    nsIMsgDBHdr,
-    Services as S
-} from 'mozilla-webext-types';
-import {IFindnow} from './IFindnow';
-import {SaveToOptions} from './inc/SaveToOptions';
-
-import {UtilsFile} from './inc/Utils/UtilsFile';
-import {UtilsWriter} from './inc/Utils/UtilsWriter';
+import {BrowsingContext, Components as C, ExtensionMail, nsIFile, Services as S} from 'mozilla-webext-types';
+import {IFindnow, SaveToOptions} from './IFindnow';
 
 declare const Components: C;
 declare const Services: S;
 declare const ExtensionAPI: any;
 
-const {
-    classes: Cc,
-    interfaces: Ci
-} = Components;
+const {classes: Cc, interfaces: Ci} = Components;
 
 /**
- * Findnow implementations.
+ * nsIFileOutputStream flags: PR_WRONLY (0x02) | PR_CREATE_FILE (0x08) | PR_TRUNCATE (0x20).
  */
-export default class implementation extends ExtensionAPI implements IExtensionAPI<ExtensionMail> {
+const WRITE_CREATE_TRUNCATE = 0x2A;
 
-    /**
-     * @member {ExtensionMail}
-     */
-    public extension: ExtensionMail;
+/**
+ * An nsIFile for a path (the file does not need to exist).
+ * @param {string} path
+ * @returns {nsIFile}
+ */
+const toFile = (path: string): nsIFile => {
+    const file = Cc['@mozilla.org/file/local;1'].createInstance(Ci.nsIFile);
 
-    /**
-     * Construct FindNow implementation.
-     * @param {ExtensionMail} ext
-     */
-    public constructor(ext: ExtensionMail) {
-        super(ext);
+    file.initWithPath(path);
 
-        this.extension = ext;
+    return file;
+};
+
+/**
+ * Browsing context of the most recent open window, used as parent of the file picker.
+ * @returns {BrowsingContext|null}
+ */
+const getParentContext = (): BrowsingContext|null => {
+    const recent = Services.wm.getMostRecentWindow(null) as any;
+
+    if (recent && !recent.closed && recent.browsingContext) {
+        return recent.browsingContext;
     }
 
-    /**
-     * Start up the implementation.
-     */
-    public onStartup(): void {
-        console.log('Findnow on start up');
-    }
+    const windows = Services.wm.getEnumerator('');
 
-    /**
-     * getMsgHdr
-     * @param {number} messageId
-     * @return {nsIMsgDBHdr|null}
-     */
-    public getMsgHdr(messageId: number): nsIMsgDBHdr | null {
-        return this.extension.messageManager.get(messageId);
-    }
+    while (windows.hasMoreElements()) {
+        const win = windows.getNext();
 
-    /**
-     * Return a URI by Message ID.
-     * @param {number} messageId - ID a message.
-     * @returns {string}
-     */
-    public getMessageUriById(messageId: number): string | null {
-        const msgHdr = this.getMsgHdr(messageId);
-
-        if (msgHdr) {
-            return msgHdr.folder.getUriForMsg(msgHdr);
+        if (win && !win.closed && win.browsingContext) {
+            return win.browsingContext;
         }
-
-        return null;
     }
 
-    /**
-     * Return apis methods
-     */
-    public getAPI(): Record<string, unknown> {
+    return null;
+};
+
+/**
+ * FindNow Experiment API: file system access the WebExtension APIs do not offer.
+ */
+export default class implementation extends ExtensionAPI {
+
+    public extension!: ExtensionMail;
+
+    public getAPI(): {findnow: IFindnow;} {
         return {
             findnow: {
 
-                /**
-                 * Pick the path by dialog.
-                 * @param {string} defaultPath - The path is ignored when the string is empty.
-                 * @param {string} dlgTitle - Title for dialog.
-                 * @param {string} btnTitle - Title for button.
-                 * @returns {string|null} Selected path from dialog.
-                 */
-                showDirectoryPicker: async(defaultPath: string, dlgTitle: string, btnTitle: string): Promise<string | null> => {
-                    console.log('showDirectoryPicker');
+                showDirectoryPicker: async(defaultPath: string, dlgTitle: string, btnTitle: string): Promise<string|null> => {
+                    const parent = getParentContext();
 
-                    try {
-                        const fp = Cc['@mozilla.org/filepicker;1'].createInstance(Ci.nsIFilePicker);
-
-                        const recentWindow = Services.wm.getMostRecentWindow('');
-
-                        if (!recentWindow) {
-                            console.error('showDirectoryPicker: No window available');
-                            return null;
-                        }
-
-                        if (recentWindow.closed) {
-                            console.error('showDirectoryPicker: Window is closed');
-                            return null;
-                        }
-
-                        let browsingContext = recentWindow.browsingContext;
-
-                        if (!browsingContext) {
-                            console.warn('showDirectoryPicker: Primary window context not available, trying fallback');
-
-                            const allWindows = Services.wm.getEnumerator('');
-
-                            let fallbackWindow: any|null = null;
-
-                            while (allWindows.hasMoreElements()) {
-                                const win = allWindows.getNext();
-
-                                if (win && !win.closed && win.browsingContext) {
-                                    fallbackWindow = win;
-                                    break;
-                                }
-                            }
-
-                            if (fallbackWindow && fallbackWindow.browsingContext) {
-                                browsingContext = fallbackWindow.browsingContext as BrowsingContext;
-                                console.log('showDirectoryPicker: Using fallback window');
-                            } else {
-                                console.error('showDirectoryPicker: No valid window context available');
-                                return null;
-                            }
-                        }
-
-                        fp.init(browsingContext, dlgTitle, Ci.nsIFilePicker.modeGetFolder);
-
-                        if (btnTitle !== '') {
-                            fp.okButtonLabel = btnTitle;
-                        }
-
-                        if (defaultPath !== '') {
-                            try {
-                                const localFile = Components.classes['@mozilla.org/file/local;1']
-                                .createInstance(Components.interfaces.nsIFile);
-
-                                localFile.initWithPath(defaultPath);
-
-                                if (localFile.exists() && localFile.isDirectory()) {
-                                    fp.displayDirectory = localFile;
-                                }
-                            } catch (pathError) {
-                                console.error('showDirectoryPicker: Error setting default path:', pathError);
-                            }
-                        }
-
-                        const res = await new Promise((resolve) => {
-                            fp.open(resolve);
-                        });
-
-                        if (res === Ci.nsIFilePicker.returnOK) {
-                            return fp.file.path;
-                        } else if (res === Ci.nsIFilePicker.returnCancel) {
-                            console.log('showDirectoryPicker: User cancelled dialog');
-                            return null;
-                        }
-                    } catch (error) {
-                        console.error('showDirectoryPicker: Fatal error:', error);
+                    if (!parent) {
+                        console.error('FindNow: no window for the directory picker');
+                        return null;
                     }
 
-                    return null;
+                    const fp = Cc['@mozilla.org/filepicker;1'].createInstance(Ci.nsIFilePicker);
+
+                    fp.init(parent, dlgTitle, Ci.nsIFilePicker.modeGetFolder);
+
+                    if (btnTitle !== '') {
+                        fp.okButtonLabel = btnTitle;
+                    }
+
+                    if (defaultPath !== '') {
+                        try {
+                            const dir = toFile(defaultPath);
+
+                            if (dir.exists() && dir.isDirectory()) {
+                                fp.displayDirectory = dir;
+                            }
+                        } catch (e) {
+                            console.warn('FindNow: invalid default directory', defaultPath, e);
+                        }
+                    }
+
+                    const result = await new Promise((resolve) => {
+                        fp.open(resolve);
+                    });
+
+                    return result === Ci.nsIFilePicker.returnOK ? fp.file.path : null;
                 },
 
-                /**
-                 * Exist a path.
-                 * @param {string} path
-                 * @returns {boolean}
-                 */
                 existPath: async(path: string): Promise<boolean> => {
-                    if (!path || path.trim() === '') {
-                        console.warn('existPath: Invalid path parameter provided');
+                    try {
+                        return path.trim() !== '' && toFile(path).exists();
+                    } catch (e) {
+                        console.warn('FindNow: invalid path', path, e);
+                        return false;
+                    }
+                },
+
+                saveTo: async(messageId: number, options: SaveToOptions): Promise<boolean> => {
+                    if (!this.extension.messageManager.get(messageId)) {
                         return false;
                     }
 
                     try {
-                        const localFile = UtilsFile.fileStrToNsIFile(path, true);
+                        const stream = Cc['@mozilla.org/network/file-output-stream;1'].createInstance(Ci.nsIFileOutputStream);
 
-                        if (localFile) {
-                            return true;
-                        }
+                        stream.init(toFile(options.savefile), WRITE_CREATE_TRUNCATE, 0o664, 0);
+                        stream.write(options.content, options.content.length);
+                        stream.close();
 
-                        console.debug(`existPath: Path does not exist: ${path}`);
-                    } catch (ex) {
-                        const error = ex instanceof Error ? ex : new Error(String(ex));
-
-                        if (error.name === 'NS_ERROR_FILE_UNRECOGNIZED_PATH') {
-                            console.warn(`existPath: Invalid path format: ${path}`, ex);
-                        } else if (error.name === 'NS_ERROR_FILE_ACCESS_DENIED') {
-                            console.error(`existPath: Access denied for path: ${path}`, ex);
-                        } else if (error.name === 'NS_ERROR_FILE_NOT_FOUND') {
-                            console.debug(`existPath: Path not found: ${path}`);
-                        } else {
-                            console.error(`existPath: Unexpected error checking path: ${path}`, ex);
-                        }
-
-                        console.log(ex);
+                        return true;
+                    } catch (e) {
+                        console.error('FindNow: writing the file failed', options.savefile, e);
+                        return false;
                     }
-
-                    return false;
-                },
-
-                /**
-                 * Save a message to file.
-                 * @param {number} messageId - ID of a message
-                 * @param {SaveToOptions} options
-                 * @returns {boolean}
-                 */
-                saveTo: async(messageId: number, options: SaveToOptions): Promise<boolean> => {
-                    console.log(`Findnow::implementation::saveTo: messageid: ${messageId}`);
-
-                    const msgUri = this.getMessageUriById(messageId);
-
-                    if (msgUri) {
-                        const emlFile = UtilsFile.fileStrToNsIFile(options.savefile, false);
-
-                        if (emlFile) {
-                            UtilsWriter.writeDataOnDisk(emlFile, options.content, false);
-
-                            return true;
-                        }
-                    }
-
-                    return false;
                 }
 
-            } as IFindnow
+            }
         };
     }
 

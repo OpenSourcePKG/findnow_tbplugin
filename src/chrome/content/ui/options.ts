@@ -1,202 +1,108 @@
-import {Translation} from '../inc/Utils/Translation';
-import {Settings} from '../inc/Settings';
-import {FindnowBrowser} from '../../api/findnow/FindnowBrowser';
+import {FindnowOptions, loadSettings, updateSettings} from '../inc/Settings';
+import {translatePage} from '../inc/Translation';
 
-declare const browser: FindnowBrowser;
-
-type onChangeOptionEvent = (event: Event) => void;
-type onSaveOptionEvent = () => void;
+type BooleanKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends boolean ? K : never}[keyof FindnowOptions];
+type StringKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends string ? K : never}[keyof FindnowOptions];
 
 /**
- * Options UI Object.
+ * Checkboxes: element ID → setting, plus the elements the checkbox enables.
  */
-export class Options {
-
-    /**
-     * Return an HTMLInputElement in short call.
-     * @param {string} name - Name of HTMLInputElement
-     * @param {onChangeOptionEvent} onChange - On change event inline function.
-     * @returns {HTMLInputElement}
-     * @throws {Error}
-     */
-    public static getElm(name: string, onChange?: onChangeOptionEvent): HTMLInputElement {
-        const elm = document.getElementById(name);
-
-        if (elm) {
-            if (onChange) {
-                elm.addEventListener('change', (event) => {
-                    onChange(event);
-                });
-            }
-
-            return elm as HTMLInputElement;
-        }
-
-        throw Error(`FindNow::Options: Element not found by name: ${name}`);
-    }
-
-    /**
-     * Call by window laod event.
-     */
-    public static async onLoad(): Promise<void> {
-        console.log('Findnow::Options: onLoad');
-
-        const options = await new Settings().get();
-        let onSave: onSaveOptionEvent|null = null;
-
-        // save onChange event -----------------------------------------------------------------------------------------
-
-        const onChange: onChangeOptionEvent = () => {
-            if (onSave) {
-                onSave();
-            }
-        };
-
-        // inputs & etc ... --------------------------------------------------------------------------------------------
-
-        const inputAddTimeCheckbox = Options.getElm('add_time_checkbox', onChange);
-        const inputExportEmlDir = Options.getElm('export_eml_dir', onChange);
-        const inputUseExportEmlDir = Options.getElm('use_export_eml_dir', onChange);
-        const inputEmlDirButton = Options.getElm('eml_dir_button', onChange);
-        const inputExportEmlSubDir = Options.getElm('export_eml_sub_dir', onChange);
-        const inputUseExportEmlSubDir = Options.getElm('use_export_eml_sub_dir', onChange);
-        const inputUseFilenameAbbreviation = Options.getElm('use_filename_abbreviation', onChange);
-        const inputFilenameAbbreviation = Options.getElm('filename_abbreviation', onChange);
-        const inputAllowEditSubject = Options.getElm('allow_edit_subject', onChange);
-        const inputMoveToTrash = Options.getElm('move_to_trash', onChange);
-
-        // row usw export default dir ----------------------------------------------------------------------------------
-
-        if (options.export_eml_use_dir) {
-            inputUseExportEmlDir.setAttribute('checked', 'true');
-            inputExportEmlDir.removeAttribute('disabled');
-            inputEmlDirButton.removeAttribute('disabled');
-        } else {
-            inputExportEmlDir.setAttribute('disabled', 'true');
-            inputEmlDirButton.setAttribute('disabled', 'true');
-            inputUseExportEmlDir.removeAttribute('checked');
-        }
-
-        inputExportEmlDir.value = options.export_eml_dir;
-
-        inputUseExportEmlDir.onclick = (): void => {
-            const isChecked = inputUseExportEmlDir.checked;
-
-            if (isChecked) {
-                inputUseExportEmlDir.setAttribute('checked', 'true');
-                inputExportEmlDir.removeAttribute('disabled');
-                inputEmlDirButton.removeAttribute('disabled');
-            } else {
-                inputExportEmlDir.setAttribute('disabled', 'true');
-                inputEmlDirButton.setAttribute('disabled', 'true');
-                inputUseExportEmlDir.removeAttribute('checked');
-            }
-        };
-
-        inputEmlDirButton.onclick = async(): Promise<void> => {
-            const path = await browser.findnow.showDirectoryPicker(
-                inputExportEmlDir.value,
-                browser.i18n.getMessage('optionsDialogPickDefaultFolderTitle'),
-                browser.i18n.getMessage('optionsDialogPickDefaultFolderButtonOK')
-            );
-
-            if (path) {
-                Options.getElm('export_eml_dir').value = path;
-            }
-
-            if (onSave) {
-                onSave();
-            }
-        };
-
-        // row use sub dir ---------------------------------------------------------------------------------------------
-
-        inputUseExportEmlSubDir.checked = options.export_eml_use_sub_dir;
-
-        if (options.export_eml_use_sub_dir) {
-            inputUseExportEmlSubDir.setAttribute('checked', 'true');
-            inputExportEmlSubDir.removeAttribute('disabled');
-        } else {
-            inputExportEmlSubDir.setAttribute('disabled', 'true');
-            inputUseExportEmlSubDir.removeAttribute('checked');
-        }
-
-        inputExportEmlSubDir.value = options.export_eml_sub_dir;
-
-        inputUseExportEmlSubDir.onclick = (): void => {
-            const isChecked = inputUseExportEmlSubDir.checked;
-
-            if (isChecked) {
-                inputExportEmlSubDir.removeAttribute('disabled');
-            } else {
-                inputExportEmlSubDir.setAttribute('disabled', 'true');
-            }
-        };
-
-        // row add time to filename ------------------------------------------------------------------------------------
-
-        if (options.export_filenames_addtime) {
-            inputAddTimeCheckbox.setAttribute('checked', 'true');
-        }
-
-        // row filename abbreviation -----------------------------------------------------------------------------------
-
-        if (options.use_filename_abbreviation) {
-            inputUseFilenameAbbreviation.setAttribute('checked', 'true');
-            inputFilenameAbbreviation.removeAttribute('disabled');
-        } else {
-            inputUseFilenameAbbreviation.removeAttribute('checked');
-            inputFilenameAbbreviation.setAttribute('disabled', 'true');
-        }
-
-        inputFilenameAbbreviation.value = options.filename_abbreviation;
-
-        inputUseFilenameAbbreviation.onclick = (): void => {
-            const isChecked = inputUseFilenameAbbreviation.checked;
-
-            if (isChecked) {
-                inputFilenameAbbreviation.removeAttribute('disabled');
-            } else {
-                inputFilenameAbbreviation.setAttribute('disabled', 'true');
-            }
-        };
-
-        // row allow edit subject --------------------------------------------------------------------------------------
-
-        if (options.allow_edit_subject) {
-            inputAllowEditSubject.setAttribute('checked', 'true');
-        }
-
-        // row move to trash -------------------------------------------------------------------------------------------
-
-        if (options.move_to_trash) {
-            inputMoveToTrash.setAttribute('checked', 'true');
-        }
-
-        // save --------------------------------------------------------------------------------------------------------
-        onSave = async(): Promise<void> => {
-            options.export_filenames_addtime = inputAddTimeCheckbox.checked;
-            options.export_eml_dir = inputExportEmlDir.value;
-            options.export_eml_use_dir = inputUseExportEmlDir.checked;
-            options.export_eml_sub_dir = inputExportEmlSubDir.value;
-            options.export_eml_use_sub_dir = inputUseExportEmlSubDir.checked;
-            options.use_filename_abbreviation = inputUseFilenameAbbreviation.checked;
-            options.filename_abbreviation = inputFilenameAbbreviation.value;
-            options.allow_edit_subject = inputAllowEditSubject.checked;
-            options.move_to_trash = inputMoveToTrash.checked;
-
-            await new Settings().set(options);
-        };
-
-        Translation.lang();
-    }
-
-}
+const CHECKBOXES: {id: string; key: BooleanKey; enables?: string[];}[] = [
+    {id: 'use_export_eml_dir',
+        key: 'export_eml_use_dir',
+        enables: ['export_eml_dir', 'eml_dir_button']},
+    {id: 'use_export_eml_sub_dir',
+        key: 'export_eml_use_sub_dir',
+        enables: ['export_eml_sub_dir']},
+    {id: 'add_time_checkbox',
+        key: 'export_filenames_addtime'},
+    {id: 'use_filename_abbreviation',
+        key: 'use_filename_abbreviation',
+        enables: ['filename_abbreviation']},
+    {id: 'allow_edit_subject',
+        key: 'allow_edit_subject'},
+    {id: 'move_to_trash',
+        key: 'move_to_trash'}
+];
 
 /**
- * Main registiert function.
+ * Text inputs: element ID → setting.
  */
-(async(): Promise<void> => {
-    console.log('Findnow::Options: addEventListener');
-    window.addEventListener('load', Options.onLoad, false);
-})();
+const TEXT_INPUTS: {id: string; key: StringKey;}[] = [
+    {id: 'export_eml_dir',
+        key: 'export_eml_dir'},
+    {id: 'export_eml_sub_dir',
+        key: 'export_eml_sub_dir'},
+    {id: 'filename_abbreviation',
+        key: 'filename_abbreviation'}
+];
+
+const input = (id: string): HTMLInputElement => document.getElementById(id) as HTMLInputElement;
+
+/**
+ * Enable or disable the elements that depend on the checkboxes.
+ */
+const updateEnabled = (): void => {
+    for (const {id, enables} of CHECKBOXES) {
+        for (const dependent of enables ?? []) {
+            input(dependent).disabled = !input(id).checked;
+        }
+    }
+};
+
+/**
+ * Save all settings shown on the page.
+ */
+const save = async(): Promise<void> => {
+    const changes: Partial<FindnowOptions> = {};
+
+    for (const {id, key} of CHECKBOXES) {
+        changes[key] = input(id).checked;
+    }
+
+    for (const {id, key} of TEXT_INPUTS) {
+        changes[key] = input(id).value;
+    }
+
+    await updateSettings(changes);
+};
+
+const init = async(): Promise<void> => {
+    translatePage();
+
+    const settings = await loadSettings();
+
+    for (const {id, key} of CHECKBOXES) {
+        input(id).checked = settings[key];
+    }
+
+    for (const {id, key} of TEXT_INPUTS) {
+        input(id).value = settings[key];
+    }
+
+    updateEnabled();
+
+    for (const id of [...CHECKBOXES, ...TEXT_INPUTS].map((entry) => entry.id)) {
+        input(id).addEventListener('change', () => {
+            updateEnabled();
+            save().then();
+        });
+    }
+
+    input('eml_dir_button').onclick = async(): Promise<void> => {
+        const path = await browser.findnow.showDirectoryPicker(
+            input('export_eml_dir').value,
+            browser.i18n.getMessage('optionsDialogPickDefaultFolderTitle'),
+            browser.i18n.getMessage('optionsDialogPickDefaultFolderButtonOK')
+        );
+
+        if (path) {
+            input('export_eml_dir').value = path;
+            await save();
+        }
+    };
+};
+
+window.addEventListener('load', () => {
+    init().then();
+});

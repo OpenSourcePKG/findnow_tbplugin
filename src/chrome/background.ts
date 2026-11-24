@@ -1,42 +1,41 @@
-import {FindnowBrowser} from './api/findnow/FindnowBrowser';
-import {Settings} from './content/inc/Settings';
-import {EmlSaver} from './content/inc/Mail/EmlSaver';
-import {MailV3} from './content/inc/Mail/MailV3';
-import {Debug} from './content/inc/Utils/Debug';
-import {WindowEditsubject} from './content/inc/Window/WindowEditsubject';
+import {getDisplayedMessage} from './content/inc/Mail';
+import {saveMessageAsEml} from './content/inc/SaveEml';
+import {loadSettings} from './content/inc/Settings';
 
-declare const browser: FindnowBrowser;
-
-/**
+/*
  * Background (MV3 event page). Listeners are registered synchronously at the
  * top level, so Thunderbird can wake the suspended background for them. No
  * state is kept in memory between events.
  */
-browser.messageDisplayAction.onClicked.addListener(async(tab) => {
-    if (Debug.is()) {
-        console.log(`Findnow::background: message display action in tab ${tab.id}`);
-    }
 
+browser.messageDisplayAction.onClicked.addListener(async(tab) => {
     if (!tab.id) {
         return;
     }
 
-    const header = await MailV3.getDisplayedMessage(tab.id);
+    const header = await getDisplayedMessage(tab.id);
 
     if (!header) {
         return;
     }
 
-    const settings = await new Settings().get();
+    const settings = await loadSettings();
 
     if (settings.allow_edit_subject) {
-        await WindowEditsubject.open(header.id);
+        // The dialog loads message and settings itself, the background may be suspended meanwhile.
+        await browser.windows.create({
+            url: `/chrome/content/ui/editsubject.html?messageId=${header.id}`,
+            type: 'popup',
+            allowScriptsToClose: true,
+            width: 420,
+            height: 200
+        });
         return;
     }
 
     try {
-        await EmlSaver.save(header, settings, header.subject, settings.move_to_trash);
+        await saveMessageAsEml(header, settings, header.subject, settings.move_to_trash);
     } catch (e) {
-        console.error('Findnow::background: saving the email failed', e);
+        console.error('FindNow: saving the email failed', e);
     }
 });

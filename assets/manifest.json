@@ -17,9 +17,6 @@
   "experiment_apis": {
     "findnow": {
       "parent": {
-        "events": [
-          "startup"
-        ],
         "paths": [
           [
             "findnow"

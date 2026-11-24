@@ -19,6 +19,7 @@ file) goes through the privileged Experiment API `findnow`
 npm install                             # dependencies (mozilla-webext-types via file:../)
 npx grunt                               # build → dist/ (unpacked) + built/FindNow-<version>.xpi
 npm run typecheck                       # tsc --noEmit -p src/tsconfig.json
+npx eslint -c src/.eslintrc.json 'src/**/*.ts'  # code style
 npm run lint:addon                      # addons-linter on dist/ (Firefox linter: Thunderbird APIs show as UNSUPPORTED_API)
 docker compose up                       # Thunderbird ESR (noVNC at http://127.0.0.1:8080)
 ./redeploy.sh                           # build + install permanently into the dev container + restart
@@ -26,17 +27,23 @@ docker compose up                       # Thunderbird ESR (noVNC at http://127.0
 
 ## Layout (short)
 
-- `src/chrome/background.ts` — MV3 event page: message display button → save the email (directly or via the subject dialog). Register listeners synchronously at top level; keep no in-memory state.
-- `src/chrome/content/inc/Mail/` — `MailV3` (typed MV3 wrappers: `getDisplayedMessages`, `getRaw` as binary string, `delete` options, `specialUse`), `EmlSaver` (shared save flow).
-- `src/chrome/api/findnow/` — Experiment API (`schema.json` in `assets/`, `implementation.ts`): directory picker, `existPath`, `saveTo`.
-- `src/chrome/content/ui/editsubject.ts` — popup to edit the file name/subject before saving; gets the message ID from `?messageId=`.
-- `src/chrome/content/ui/options.ts` — settings page.
-- `src/chrome/content/inc/` — settings, subject builder, utilities.
+- `src/chrome/background.ts` — MV3 event page: message display button → save the email, or open the edit-subject dialog (`?messageId=`). Register listeners synchronously at top level; keep no in-memory state.
+- `src/chrome/content/inc/` — plain functions, no static-only classes:
+  - `Settings.ts` — `FindnowOptions`, `loadSettings()` (merged with defaults), `updateSettings(changes)`.
+  - `Mail.ts` — MV3 message API wrappers (`getDisplayedMessages`, `getRaw` as binary string, `delete` options, `specialUse`).
+  - `Filename.ts` — `buildFilename()`, `formatDate()`, `sanitizeFilename()`, `joinPath()`.
+  - `SaveEml.ts` — `pickSaveFolder()`, `saveMessageAsEml()` (the shared save flow).
+  - `Translation.ts` — `translatePage()` for `data-i18n` attributes.
+- `src/chrome/content/ui/editsubject.ts` — dialog to edit the subject before saving.
+- `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables.
+- `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
+- `src/chrome/globals.d.ts` — global `browser` type (WebExtension API + `browser.findnow`).
 - `assets/` — static add-on files (`manifest.json`, `_locales`, UI, experiment schema), copied to `dist/`.
 
 ## Conventions
 
-- `mozilla-webext-types` still describes the MV2 API; declare MV3 signatures locally (see `MailV3`) instead of relying on the MV2 types.
+- `mozilla-webext-types` still describes the MV2 API; declare MV3 signatures locally (see `Mail.ts`) instead of relying on the MV2 types.
+- Prefer small exported functions over classes with only static members; keep ESLint clean (`npx eslint -c src/.eslintrc.json 'src/**/*.ts'`).
 - TypeScript; keep the Experiment API as small as possible — use a built-in
   WebExtension API whenever one exists (ATN review policy).
 - The XPI is built reproducibly (fixed timestamps/permissions, `package-lock.json`

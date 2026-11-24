@@ -1,71 +1,50 @@
-import {FindnowBrowser} from '../../api/findnow/FindnowBrowser';
-import {FindnowOptions} from './Types/FindnowOptions';
+/**
+ * FindNow settings, stored in browser.storage.local under the key "findnow".
+ */
+export type FindnowOptions = {
+    export_eml_use_dir: boolean;
+    export_eml_dir: string;
+    export_eml_use_sub_dir: boolean;
+    export_eml_sub_dir: string;
+    export_filenames_addtime: boolean;
+    use_filename_abbreviation: boolean;
+    filename_abbreviation: string;
+    allow_edit_subject: boolean;
+    move_to_trash: boolean;
 
-declare const browser: FindnowBrowser;
+    // remembered by the add-on, not shown in the settings
+    last_used_directory: string;
+};
+
+const DEFAULTS: FindnowOptions = {
+    export_eml_use_dir: false,
+    export_eml_dir: '',
+    export_eml_use_sub_dir: false,
+    export_eml_sub_dir: '',
+    export_filenames_addtime: true,
+    use_filename_abbreviation: false,
+    filename_abbreviation: '',
+    allow_edit_subject: false,
+    move_to_trash: false,
+    last_used_directory: ''
+};
 
 /**
- * The settings object for FindNow.
+ * Load the settings; missing keys fall back to the defaults.
+ * @returns {FindnowOptions}
  */
-export class Settings {
+export const loadSettings = async(): Promise<FindnowOptions> => {
+    const {findnow} = await browser.storage.local.get('findnow');
 
-    /**
-     * The default options for FindNow.
-     * @protected {FindnowOptions}
-     */
-    protected _getDefaults(): FindnowOptions {
-        return {
-            export_overwrite: true,
-            export_set_filetime: false,
-            log_enable: false,
-            export_filename_charset: '',
+    return {...DEFAULTS,
+        ...findnow as Partial<FindnowOptions>|undefined};
+};
 
-            export_eml_use_dir: false,
-            export_eml_dir: '',
-            use_filename_abbreviation: false,
-            filename_abbreviation: '',
-            allow_edit_subject: false,
-            move_to_trash: false,
-            export_filenames_addtime: true,
-            export_eml_use_sub_dir: false,
-            export_eml_sub_dir: '',
-
-            export_save_auto_eml: false,
-
-            last_used_directory: ''
-        };
-    }
-
-    /**
-     * Return the options for FindNow settings.
-     * @returns {FindnowOptions}
-     */
-    public async get(): Promise<FindnowOptions> {
-        let options: FindnowOptions = this._getDefaults();
-
-        try {
-            const storeData = await browser.storage.local.get();
-
-            if (storeData) {
-                if (storeData.findnow) {
-                    options = storeData.findnow as FindnowOptions;
-                }
-            }
-        } catch (e) {
-            console.log(e);
-        }
-
-        return options;
-    }
-
-    /**
-     * Set the options for FindNow.
-     * @param {FindnowOptions} options
-     * @returns {any}
-     */
-    public async set(options: FindnowOptions): Promise<any> {
-        return browser.storage.local.set({
-            findnow: options
-        });
-    }
-
-}
+/**
+ * Change some settings and keep all others.
+ * @param {Partial<FindnowOptions>} changes
+ */
+export const updateSettings = async(changes: Partial<FindnowOptions>): Promise<void> => {
+    await browser.storage.local.set({findnow: {...await loadSettings(),
+        ...changes}});
+};

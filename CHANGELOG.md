@@ -26,6 +26,19 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   `accountsRead`, `compose`, `downloads`, `idle`, `messagesModify`,
   `messagesMove`, `tabs` and `theme` permissions were removed.
 
+### Fixed
+
+- Settings saved by an older version no longer miss options added later:
+  stored settings are now merged with the defaults.
+
+### Internal
+
+- Code simplified: static-only helper classes replaced by small modules
+  (`Settings`, `Mail`, `Filename`, `SaveEml`, `Translation`); the settings page
+  is driven by a field table; the Experiment API lost its unused
+  `buildFilename` schema entry, the `startup` event and the file helper
+  classes. About 1,100 fewer lines; the generated file names are unchanged.
+
 ### Build
 
 - **The add-on package is now built reproducibly.** Every file in the XPI gets a
