@@ -40,6 +40,7 @@ npm run test:smoke                      # save flow in headless Thunderbird (Doc
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
 - `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).
 - `src/chrome/globals.d.ts` — global `browser` type (WebExtension API + `browser.findnow`).
+- Icons: source `doc/images/findnow-icon.svg` → `doc/images/build-icons.sh` renders the committed `assets/chrome/content/images/findnow-<size>.png`; the message button uses `findnow-action.svg` (mid grey: Thunderbird ignores `theme_icons`/`context-fill` for this button).
 - `assets/` — static add-on files (`manifest.json`, `_locales`, UI, experiment schema), copied to `dist/`.
 
 ## Conventions

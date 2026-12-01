@@ -26,6 +26,13 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   `accountsRead`, `compose`, `downloads`, `idle`, `messagesModify`,
   `messagesMove`, `tabs` and `theme` permissions were removed.
 
+- **New add-on icon.** The small "FN" lettering (a single 64 px image with a
+  wide transparent margin) is replaced by a magnifier that fills the icon, in
+  the same style as the projektXD add-on. The icon now ships in 16 / 32 / 48 /
+  64 / 96 / 128 px, so it is no longer shown small or blurry in the add-on
+  manager, the add-on search and on addons.thunderbird.net; the message button
+  uses a mid-grey variant that is readable in the light and the dark theme.
+
 ### Fixed
 
 - Settings saved by an older version no longer miss options added later:

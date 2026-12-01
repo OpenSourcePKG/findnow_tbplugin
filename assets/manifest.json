@@ -31,11 +31,16 @@
     }
   },
   "icons": {
-    "64": "chrome/content/images/findnow.png"
+    "16": "chrome/content/images/findnow-16.png",
+    "32": "chrome/content/images/findnow-32.png",
+    "48": "chrome/content/images/findnow-48.png",
+    "64": "chrome/content/images/findnow-64.png",
+    "96": "chrome/content/images/findnow-96.png",
+    "128": "chrome/content/images/findnow-128.png"
   },
   "manifest_version": 3,
   "message_display_action": {
-    "default_icon": "chrome/content/images/findnow.png",
+    "default_icon": "chrome/content/images/findnow-action.svg",
     "default_title": "__MSG_messageDisplayActionTitle__",
     "type": "button"
   },
