@@ -8,11 +8,33 @@
   "dialogSaveCancel": {
     "message": "Abbrechen"
   },
+  "dialogSaveClose": {
+    "message": "Schließen"
+  },
   "dialogSaveDirectory": {
     "message": "Zielverzeichnis:"
   },
+  "dialogSaveFailed": {
+    "message": "$SAVED$ von $TOTAL$ E-Mails gespeichert. Details in der Fehlerkonsole.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "dialogSaveHeadingCommon": {
     "message": "E-Mail ablegen"
+  },
+  "dialogSaveHeadingMultiple": {
+    "message": "$COUNT$ E-Mails ablegen",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "dialogSaveMoveToTrash": {
     "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben."
@@ -26,11 +48,17 @@
   "dialogSaveSubject": {
     "message": "Bitte geben Sie ihre Änderung im Betreff an:"
   },
+  "dialogSaveSubjectMultiple": {
+    "message": "Gemeinsamer Name (wird durchnummeriert):"
+  },
   "extensionDescription": {
     "message": "Ermöglicht das Exportieren von Nachrichten und Ordnern für FindNow"
   },
   "extensionName": {
     "message": "FindNow"
+  },
+  "menuStoreMessages": {
+    "message": "Ablegen"
   },
   "messageDisplayActionTitle": {
     "message": "Ablegen"

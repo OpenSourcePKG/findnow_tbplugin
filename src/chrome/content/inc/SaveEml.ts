@@ -4,17 +4,18 @@ import {getRawMessage, moveToTrash} from './Mail';
 import {FindnowOptions, defaultDirectories, updateSettings} from './Settings';
 
 /**
- * Options for saveMessageAsEml.
+ * Options for saveMessagesAsEml.
  */
 export type SaveOptions = {
 
     /**
-     * Subject used for the file name.
+     * Name used instead of the subjects. With several messages it is
+     * numbered " (1)", " (2)", ... Omitted: each message keeps its subject.
      */
-    subject: string;
+    subject?: string;
 
     /**
-     * Move the message to the trash after saving.
+     * Move the messages to the trash after saving.
      */
     trash: boolean;
 
@@ -23,6 +24,14 @@ export type SaveOptions = {
      * directory picker); omitted: the only default directory, if any.
      */
     directory?: string;
+};
+
+/**
+ * Result of saveMessagesAsEml.
+ */
+export type SaveResult = {
+    saved: number;
+    failed: number;
 };
 
 /**
@@ -84,8 +93,96 @@ export const pickSaveFolder = async(settings: FindnowOptions, directory?: string
 };
 
 /**
- * Ask for the destination folder, save the message as .eml file and
- * optionally move it to the trash.
+ * A not yet existing .eml path in a folder: "<name>.eml", otherwise
+ * "<name> (2).eml", "<name> (3).eml", ...
+ * @param {string} folder
+ * @param {string} name - File name without extension.
+ * @returns {string}
+ */
+export const uniqueEmlPath = async(folder: string, name: string): Promise<string> => {
+    let path = await joinPath(folder, `${name}.eml`);
+
+    // each candidate depends on the previous check
+    /* eslint-disable no-await-in-loop */
+    for (let n = 2; await browser.findnow.existPath(path); n++) {
+        path = await joinPath(folder, `${name} (${n}).eml`);
+    }
+    /* eslint-enable no-await-in-loop */
+
+    return path;
+};
+
+/**
+ * Save one message into a folder and optionally move it to the trash.
+ * @param {MessageHeader} header
+ * @param {string} folder
+ * @param {string} filename - File name without extension.
+ * @param {boolean} trash
+ * @returns {boolean} true when the file was written.
+ */
+const saveOne = async(header: MessageHeader, folder: string, filename: string, trash: boolean): Promise<boolean> => {
+    try {
+        const saved = await browser.findnow.saveTo(header.id, {
+            savefile: await uniqueEmlPath(folder, filename),
+            content: await getRawMessage(header.id)
+        });
+
+        if (saved && trash) {
+            await moveToTrash(header);
+        }
+
+        return saved;
+    } catch (e) {
+        console.error('FindNow: saving the email failed', header.id, e);
+        return false;
+    }
+};
+
+/**
+ * Ask once for the destination folder and save all messages into it as .eml
+ * files; existing files are never overwritten. A failed message does not
+ * stop the others.
+ * @param {MessageHeader[]} headers
+ * @param {FindnowOptions} settings
+ * @param {SaveOptions} options
+ * @returns {SaveResult|null} null when the user cancelled.
+ */
+export const saveMessagesAsEml = async(
+    headers: MessageHeader[],
+    settings: FindnowOptions,
+    options: SaveOptions
+): Promise<SaveResult|null> => {
+    const folder = await pickSaveFolder(settings, options.directory);
+
+    if (!folder) {
+        return null;
+    }
+
+    const numbered = options.subject !== undefined && headers.length > 1;
+    const result: SaveResult = {saved: 0,
+        failed: 0};
+
+    // one after the other: the unique file names depend on the files already written
+    for (const [i, header] of headers.entries()) {
+        const filename = buildFilename(header, options.subject ?? header.subject, folder, {
+            withTime: settings.export_filenames_addtime,
+            abbreviation: settings.use_filename_abbreviation ? settings.filename_abbreviation : '',
+            counter: numbered ? i + 1 : undefined
+        });
+
+        // eslint-disable-next-line no-await-in-loop
+        if (await saveOne(header, folder, filename, options.trash)) {
+            result.saved++;
+        } else {
+            result.failed++;
+        }
+    }
+
+    return result;
+};
+
+/**
+ * Save a single message (see saveMessagesAsEml).
  * @param {MessageHeader} header
  * @param {FindnowOptions} settings
  * @param {SaveOptions} options
@@ -95,26 +192,4 @@ export const saveMessageAsEml = async(
     header: MessageHeader,
     settings: FindnowOptions,
     options: SaveOptions
-): Promise<boolean> => {
-    const folder = await pickSaveFolder(settings, options.directory);
-
-    if (!folder) {
-        return false;
-    }
-
-    const filename = buildFilename(header, options.subject, folder, {
-        withTime: settings.export_filenames_addtime,
-        abbreviation: settings.use_filename_abbreviation ? settings.filename_abbreviation : ''
-    });
-
-    const saved = await browser.findnow.saveTo(header.id, {
-        savefile: await joinPath(folder, `${filename}.eml`),
-        content: await getRawMessage(header.id)
-    });
-
-    if (saved && options.trash) {
-        await moveToTrash(header);
-    }
-
-    return saved;
-};
+): Promise<boolean> => (await saveMessagesAsEml([header], settings, options))?.saved === 1;

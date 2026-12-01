@@ -1,4 +1,4 @@
-import {MessageHeader} from 'mozilla-webext-types';
+import {MessageHeader, MessageList} from 'mozilla-webext-types';
 
 /*
  * Manifest V3 message APIs. The bundled mozilla-webext-types package still
@@ -24,15 +24,37 @@ type MailFolderV3 = {
 const messagesV3 = (): MessagesV3 => browser.messages as unknown as MessagesV3;
 
 /**
- * The single message displayed in a tab, or null when none or several are displayed.
+ * The messages displayed in a tab (several in the multi-message summary).
  * @param {number} tabId
- * @returns {MessageHeader|null}
+ * @returns {MessageHeader[]}
  */
-export const getDisplayedMessage = async(tabId: number): Promise<MessageHeader|null> => {
+export const getDisplayedMessages = async(tabId: number): Promise<MessageHeader[]> => {
     const display = browser.messageDisplay as unknown as MessageDisplayV3;
     const {messages} = await display.getDisplayedMessages(tabId);
 
-    return messages.length === 1 ? messages[0] : null;
+    return messages;
+};
+
+/**
+ * All messages of a (paginated) message list, e.g. the selected messages
+ * passed to a menu click.
+ * @param {MessageList} list
+ * @returns {MessageHeader[]}
+ */
+export const getAllMessages = async(list: MessageList): Promise<MessageHeader[]> => {
+    const messages = [...list.messages];
+    let {id} = list;
+
+    // pages must be fetched one after the other
+    while (id) {
+        // eslint-disable-next-line no-await-in-loop
+        const page = await browser.messages.continueList(id);
+
+        messages.push(...page.messages);
+        ({id} = page);
+    }
+
+    return messages;
 };
 
 /**

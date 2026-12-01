@@ -9,8 +9,9 @@
 // polling loops (wait for Local Folders, wait for the move to the trash) must run sequentially
 /* eslint-disable no-await-in-loop */
 import {MessageHeader} from 'mozilla-webext-types';
-import {getDisplayedMessage, getFullSubject} from '../chrome/content/inc/Mail';
-import {pickSaveFolder, preselectedDirectory, saveMessageAsEml} from '../chrome/content/inc/SaveEml';
+import {formatDate} from '../chrome/content/inc/Filename';
+import {getDisplayedMessages, getFullSubject} from '../chrome/content/inc/Mail';
+import {pickSaveFolder, preselectedDirectory, saveMessageAsEml, saveMessagesAsEml} from '../chrome/content/inc/SaveEml';
 import {defaultDirectories, loadSettings, updateSettings} from '../chrome/content/inc/Settings';
 
 const OUT_DIR = '/out';
@@ -32,12 +33,14 @@ const sleep = async(ms: number): Promise<void> => new Promise((resolve) => {
 const folderUse = (header: MessageHeader): string[] => (header.folder as unknown as {specialUse?: string[];}).specialUse ?? [];
 
 /**
- * Import the test message (message.eml, packaged with the test add-on) into a
- * new folder in Local Folders. Needs the test-only permissions accountsRead,
+ * Import test messages (packaged with the test add-on) into a new folder in
+ * Local Folders. Needs the test-only permissions accountsRead,
  * accountsFolders and messagesImport.
- * @returns {MessageHeader}
+ * @param {string} folderName
+ * @param {string[]} files
+ * @returns {MessageHeader[]}
  */
-const importTestMessage = async(): Promise<MessageHeader> => {
+const importTestMessages = async(folderName: string, files: string[]): Promise<MessageHeader[]> => {
     const api = browser as any;
     let accounts: any[] = [];
 
@@ -53,19 +56,26 @@ const importTestMessage = async(): Promise<MessageHeader> => {
         throw new Error(`no Local Folders account: ${JSON.stringify(await api.accounts.list(false))}`);
     }
 
-    const folder = await api.folders.create(accounts[0].rootFolder.id, 'Smoke');
-    const blob = await (await fetch('/message.eml')).blob();
+    const folder = await api.folders.create(accounts[0].rootFolder.id, folderName);
+    const headers: MessageHeader[] = [];
 
-    return api.messages.import(new File([blob], 'message.eml'), folder.id);
+    for (const file of files) {
+        const blob = await (await fetch(`/${file}`)).blob();
+
+        headers.push(await api.messages.import(new File([blob], file), folder.id));
+    }
+
+    return headers;
 };
 
 const run = async(): Promise<void> => {
     // the native folder picker is replaced: it always "picks" OUT_DIR
     const pickerCalls: string[] = [];
+    let picked = OUT_DIR;
 
     browser.findnow.showDirectoryPicker = async(defaultPath: string): Promise<string> => {
         pickerCalls.push(defaultPath);
-        return OUT_DIR;
+        return picked;
     };
 
     // settings: stored partial settings are merged with the defaults
@@ -81,16 +91,16 @@ const run = async(): Promise<void> => {
         filename_abbreviation: 'FN'});
 
     // message in Local Folders
-    const message = await importTestMessage();
+    const [message] = await importTestMessages('Smoke', ['message.eml']);
 
     check('test message imported', Boolean(message?.id), message?.subject);
 
     // displayed message (MV3 getDisplayedMessages)
     const tab = await (browser.messageDisplay as any).open({messageId: message.id,
         location: 'tab'});
-    const displayed = await getDisplayedMessage(tab.id);
+    const displayed = await getDisplayedMessages(tab.id);
 
-    check('getDisplayedMessage returns the opened message', displayed?.id === message.id, displayed?.id);
+    check('getDisplayedMessages returns the opened message', displayed.length === 1 && displayed[0].id === message.id, displayed.map((m) => m.id));
 
     // full subject keeps the "Re:" prefix
     const subject = await getFullSubject(message);
@@ -162,6 +172,48 @@ const run = async(): Promise<void> => {
     // switched off: the last used directory
     await updateSettings({export_eml_use_dir: false});
     check('no default directories when switched off', defaultDirectories(await loadSettings()).length === 0);
+
+    // multiple messages (#38), saved into /out/multi (no "sub" subfolder there)
+    picked = `${OUT_DIR}/multi`;
+
+    const batch = await importTestMessages('Batch', ['message.eml', 'message2.eml', 'message3.eml']);
+    const batchSettings = await loadSettings();
+    const exists = async(names: string[]): Promise<boolean[]> => Promise.all(names.map(async(name) => browser.findnow.existPath(`${OUT_DIR}/multi/${name}`)));
+    const fileName = (h: MessageHeader, name: string, suffix = ''): string => `${formatDate(h.date, true)} FN ${name}-${h.id}${suffix}.eml`;
+
+    const pickerCallsBefore = pickerCalls.length;
+    const common = await saveMessagesAsEml(batch, batchSettings, {subject: 'Projekt X',
+        trash: false});
+    const commonNames = batch.map((h, i) => fileName(h, `Projekt X (${i + 1})`));
+
+    check('several messages: one directory picker for all', pickerCalls.length === pickerCallsBefore + 1, pickerCalls);
+    check('several messages with a common name: all saved', common?.saved === 3 && common.failed === 0, common);
+    check('common name numbered (1), (2), (3)', (await exists(commonNames)).every(Boolean), commonNames);
+
+    const own = await saveMessagesAsEml(batch.slice(1), batchSettings, {trash: false});
+    const ownNames = batch.slice(1).map((h) => fileName(h, h.subject));
+
+    check('several messages without a name: own subjects, no counter', own?.saved === 2 && (await exists(ownNames)).every(Boolean), ownNames);
+
+    const again = await saveMessagesAsEml(batch.slice(1), batchSettings, {trash: true});
+    const againNames = batch.slice(1).map((h) => fileName(h, h.subject, ' (2)'));
+
+    check('existing files are not overwritten: " (2)" added', again?.saved === 2 && (await exists(againNames)).every(Boolean), againNames);
+
+    let batchTrashed = 0;
+
+    for (let i = 0; i < 20 && batchTrashed < 2; i++) {
+        const {messages: all} = await browser.messages.query({headerMessageId: batch[1].headerMessageId});
+        const {messages: all3} = await browser.messages.query({headerMessageId: batch[2].headerMessageId});
+
+        batchTrashed = [...all, ...all3].filter((m) => folderUse(m).includes('trash')).length;
+
+        if (batchTrashed < 2) {
+            await sleep(250);
+        }
+    }
+
+    check('several messages moved to the trash', batchTrashed === 2, batchTrashed);
 };
 
 run().catch((e) => {

@@ -66,3 +66,8 @@ html, body {
 #savedialog_save:hover {
   background-color: #1c83e4;
 }
+
+#result {
+  color: #d70022;
+  margin: 4px;
+}

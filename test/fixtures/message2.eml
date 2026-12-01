@@ -1,0 +1,15 @@
+From: Alice Example <alice@example.org>
+To: Bob Example <bob@example.org>
+Subject: Batch mail 2
+Date: Tue, 05 Mar 2024 12:00:00 +0000
+Message-ID: <smoke-test-2@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hallo Bob,
+
+Umlaute im Body: äöü €.
+
+Gruß
+Alice

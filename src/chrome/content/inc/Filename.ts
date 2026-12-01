@@ -34,24 +34,26 @@ export const sanitizeFilename = (str: string): string => str.replace(/[\x00-\x1F
 
 /**
  * Build the .eml file name (without extension) for a message:
- * "<date> <abbreviation> <subject>-<message id>".
+ * "<date> <abbreviation> <subject>[ (<counter>)]-<message id>".
  * @param {MessageHeader} header
  * @param {string} subject
  * @param {string} dirPath - Destination directory, limits the name length.
  * @param {object} options
  * @param {boolean} options.withTime - Add the time to the date.
  * @param {string} options.abbreviation - Prefix for the subject, '' for none.
+ * @param {number} [options.counter] - Number of the message when several share one name.
  * @returns {string}
  */
 export const buildFilename = (
     header: MessageHeader,
     subject: string,
     dirPath: string,
-    options: {withTime: boolean; abbreviation: string;}
+    options: {withTime: boolean; abbreviation: string; counter?: number;}
 ): string => {
     const abbreviation = options.abbreviation.trim();
     const fullSubject = abbreviation ? `${abbreviation} ${subject.trim()}` : subject.trim();
-    const name = `${formatDate(header.date, options.withTime)} ${sanitizeFilename(fullSubject.substring(0, MAX_SUBJECT_LENGTH))}-${header.id}`;
+    const counter = options.counter === undefined ? '' : ` (${options.counter})`;
+    const name = `${formatDate(header.date, options.withTime)} ${sanitizeFilename(fullSubject.substring(0, MAX_SUBJECT_LENGTH))}${counter}-${header.id}`;
 
     return name.substring(0, MAX_PATH_LENGTH - dirPath.length);
 };

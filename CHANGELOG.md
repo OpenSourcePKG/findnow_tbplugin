@@ -22,7 +22,7 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   alone (detected via the MV3 `specialUse` folder property).
 
 - **Fewer permissions.** The add-on now only requests the permissions it
-  actually uses (`messagesRead`, `messagesDelete`, `storage`). The unused
+  actually uses (`menus`, `messagesRead`, `messagesDelete`, `storage`). The unused
   `accountsRead`, `compose`, `downloads`, `idle`, `messagesModify`,
   `messagesMove`, `tabs` and `theme` permissions were removed.
 
@@ -35,6 +35,15 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   then the directory picker opens in that directory as usual. The edit-subject dialog became this save
   dialog: it shows the directory choice and/or the subject field as needed.
 
+- **Store several emails at once** (#38). New "Store" entry in the context
+  menu of the message list (new permission `menus`); the message button also
+  stores all emails shown in the multi-message summary. The target directory
+  is asked once for all of them. With "edit subject", the dialog offers one
+  common name; when it is changed, the files are numbered "<name> (1)",
+  "<name> (2)", ... Left unchanged, every email keeps its own subject. A
+  failed email does not stop the others; the dialog reports how many were
+  saved.
+
 - **New add-on icon.** The small "FN" lettering (a single 64 px image with a
   wide transparent margin) is replaced by a magnifier that fills the icon, in
   the same style as the projektXD add-on. The icon now ships in 16 / 32 / 48 /
@@ -44,6 +53,8 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
 
 ### Fixed
 
+- Existing files are no longer overwritten: when the file name is taken,
+  " (2)", " (3)", ... is appended.
 - German umlauts and other non-ASCII characters in the subject are kept in
   the file name instead of being replaced by `_` (#37). Only characters that
   are not allowed in file names (`/ \ : , < > * ? " |` and control

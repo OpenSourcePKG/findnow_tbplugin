@@ -8,11 +8,33 @@
   "dialogSaveCancel": {
     "message": "Cancel"
   },
+  "dialogSaveClose": {
+    "message": "Close"
+  },
   "dialogSaveDirectory": {
     "message": "Target directory:"
   },
+  "dialogSaveFailed": {
+    "message": "$SAVED$ of $TOTAL$ emails saved. See the error console for details.",
+    "placeholders": {
+      "saved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
   "dialogSaveHeadingCommon": {
     "message": "Store email"
+  },
+  "dialogSaveHeadingMultiple": {
+    "message": "Store $COUNT$ emails",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "dialogSaveMoveToTrash": {
     "message": "After storing, move the email to the trash folder."
@@ -26,11 +48,17 @@
   "dialogSaveSubject": {
     "message": "Please indicate your change in the subject:"
   },
+  "dialogSaveSubjectMultiple": {
+    "message": "Common name (numbered):"
+  },
   "extensionDescription": {
     "message": "Allows exporting messages and folders for FindNow"
   },
   "extensionName": {
     "message": "FindNow"
+  },
+  "menuStoreMessages": {
+    "message": "Store"
   },
   "messageDisplayActionTitle": {
     "message": "Store mail"

@@ -28,14 +28,14 @@ npm run test:smoke                      # save flow in headless Thunderbird (Doc
 
 ## Layout (short)
 
-- `src/chrome/background.ts` — MV3 event page: message display button → save the email, or open the save dialog (`?messageId=`) when the subject may be edited or several default directories exist. Register listeners synchronously at top level; keep no in-memory state.
+- `src/chrome/background.ts` — MV3 event page: message display button and message list context menu (`menus`, created in `runtime.onInstalled`) → save the emails, or open the save dialog (`?messageIds=1,2,3`) when the subject may be edited or several default directories exist. Register listeners synchronously at top level; keep no in-memory state.
 - `src/chrome/content/inc/` — plain functions, no static-only classes:
   - `Settings.ts` — `FindnowOptions`, `loadSettings()` (merged with defaults), `updateSettings(changes)`, `defaultDirectories()` (`export_eml_dir` holds one directory per line).
-  - `Mail.ts` — MV3 message API wrappers (`getDisplayedMessages`, `getRaw` as binary string, `delete` options, `specialUse`).
+  - `Mail.ts` — MV3 message API wrappers (`getDisplayedMessages`, `getAllMessages` for paginated lists, `getRaw` as binary string, `delete` options, `specialUse`).
   - `Filename.ts` — `buildFilename()`, `formatDate()`, `sanitizeFilename()`, `joinPath()`.
-  - `SaveEml.ts` — `pickSaveFolder()`, `preselectedDirectory()`, `saveMessageAsEml()` (the shared save flow).
+  - `SaveEml.ts` — `pickSaveFolder()`, `preselectedDirectory()`, `uniqueEmlPath()` (never overwrites, appends " (2)"), `saveMessagesAsEml()` (the shared save flow, one picker for all messages, counter for a common name).
   - `Translation.ts` — `translatePage()` for `data-i18n` attributes.
-- `src/chrome/content/ui/savedialog.ts` — save dialog: choose one of several default directories and/or edit the subject before saving.
+- `src/chrome/content/ui/savedialog.ts` — save dialog for one or several emails: choose one of several default directories and/or edit the (common) name before saving.
 - `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables.
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
 - `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).

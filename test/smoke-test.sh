@@ -6,7 +6,8 @@
 # starts Thunderbird with a fresh profile (Local Folders only), imports
 # test/fixtures/message.eml into a new folder and checks:
 #   - the checks reported by the smoke test (settings, displayed message,
-#     subject, save flow, subfolder, last used directory, trash),
+#     subject, save flow, subfolder, last used directory, trash,
+#     multiple messages, counters for common names and existing files),
 #   - that umlauts in the subject are kept in the file name (#37), and
 #   - that the written .eml matches the test message byte for byte.
 #
@@ -30,7 +31,7 @@ echo "==> Building the add-on ..."
 npx grunt >/dev/null
 
 echo "==> Building the test add-on ..."
-mkdir -p "$WORK/addon" "$WORK/profile/extensions" "$WORK/out/sub"
+mkdir -p "$WORK/addon" "$WORK/profile/extensions" "$WORK/out/sub" "$WORK/out/multi"
 cp -r dist/. "$WORK/addon/"
 SMOKE_OUT="$WORK/addon/chrome" npx webpack --config test/webpack.smoke.js >/dev/null
 node -e '
@@ -41,7 +42,7 @@ manifest.background.scripts = ["chrome/smoke.js"];
 manifest.permissions.push("accountsRead", "accountsFolders", "messagesImport");
 fs.writeFileSync(file, JSON.stringify(manifest, null, 2));
 ' "$WORK/addon/manifest.json"
-cp test/fixtures/message.eml "$WORK/addon/message.eml"
+cp test/fixtures/message*.eml "$WORK/addon/"
 (cd "$WORK/addon" && zip -qr "$WORK/profile/extensions/findnow@pegenau.de.xpi" .)
 
 echo "==> Preparing the profile ..."
