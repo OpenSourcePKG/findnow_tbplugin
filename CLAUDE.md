@@ -23,6 +23,7 @@ npx eslint -c src/.eslintrc.json 'src/**/*.ts'  # code style
 npm run lint:addon                      # addons-linter on dist/ (Firefox linter: Thunderbird APIs show as UNSUPPORTED_API)
 docker compose up                       # Thunderbird ESR (noVNC at http://127.0.0.1:8080)
 ./redeploy.sh                           # build + install permanently into the dev container + restart
+npm run test:smoke                      # save flow in headless Thunderbird (Docker), KEEP=1 keeps the temp dir
 ```
 
 ## Layout (short)
@@ -37,6 +38,7 @@ docker compose up                       # Thunderbird ESR (noVNC at http://127.0
 - `src/chrome/content/ui/editsubject.ts` — dialog to edit the subject before saving.
 - `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables.
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
+- `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).
 - `src/chrome/globals.d.ts` — global `browser` type (WebExtension API + `browser.findnow`).
 - `assets/` — static add-on files (`manifest.json`, `_locales`, UI, experiment schema), copied to `dist/`.
 

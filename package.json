@@ -6,7 +6,8 @@
   "scripts": {
     "lint:addon": "addons-linter dist",
     "typecheck": "tsc --noEmit -p src/tsconfig.json",
-    "npm-check-updates": "npm-check-updates"
+    "npm-check-updates": "npm-check-updates",
+    "test:smoke": "test/smoke-test.sh"
   },
   "keywords": [],
   "author": "Pegenau GmbH & Co. KG",

@@ -1,0 +1,15 @@
+From: Alice Example <alice@example.org>
+To: Bob Example <bob@example.org>
+Subject: =?UTF-8?Q?Re=3A_Smoke_test_=C3=A4=C3=B6=C3=BC_/_1?=
+Date: Tue, 05 Mar 2024 14:07:09 +0000
+Message-ID: <smoke-test-1@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Hallo Bob,
+
+Umlaute im Body: äöü €.
+
+Gruß
+Alice
