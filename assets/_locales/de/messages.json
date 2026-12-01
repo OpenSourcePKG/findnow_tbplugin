@@ -1,24 +1,30 @@
 {
-  "dialogEditSubjectCancel": {
-    "message": "Abbrechen"
-  },
-  "dialogEditSubjectHeadingCommon": {
-    "message": "Betreff bearbeiten"
-  },
-  "dialogEditSubjectMoveToTrash": {
-    "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben."
-  },
-  "dialogEditSubjectSave": {
-    "message": "Speichern"
-  },
-  "dialogEditSubjectSubject": {
-    "message": "Bitte geben Sie ihre Änderung im Betreff an:"
-  },
   "dialogPickSaveFolderButtonOK": {
     "message": "Speichern"
   },
   "dialogPickSaveFolderTitle": {
     "message": "Speichern unter"
+  },
+  "dialogSaveCancel": {
+    "message": "Abbrechen"
+  },
+  "dialogSaveDirectory": {
+    "message": "Zielverzeichnis:"
+  },
+  "dialogSaveHeadingCommon": {
+    "message": "E-Mail ablegen"
+  },
+  "dialogSaveMoveToTrash": {
+    "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben."
+  },
+  "dialogSaveOtherDirectory": {
+    "message": "Anderes Verzeichnis …"
+  },
+  "dialogSaveSave": {
+    "message": "Speichern"
+  },
+  "dialogSaveSubject": {
+    "message": "Bitte geben Sie ihre Änderung im Betreff an:"
   },
   "extensionDescription": {
     "message": "Ermöglicht das Exportieren von Nachrichten und Ordnern für FindNow"
@@ -35,20 +41,29 @@
   "optionsAddTimeLabel": {
     "message": "Uhrzeit zum Datum hinzufügen"
   },
-  "optionsButtonSearch": {
-    "message": "Durchsuchen"
+  "optionsButtonAddDirectory": {
+    "message": "Verzeichnis hinzufügen"
+  },
+  "optionsButtonRemoveDirectory": {
+    "message": "Verzeichnis entfernen"
   },
   "optionsDialogPickDefaultFolderButtonOK": {
     "message": "Auswählen"
   },
   "optionsDialogPickDefaultFolderTitle": {
-    "message": "Vorgabeverzeichnis wählen"
+    "message": "Vorgabeverzeichnis hinzufügen"
+  },
+  "optionsDirectoryMissing": {
+    "message": "Verzeichnis nicht gefunden"
   },
   "optionsEditSubject": {
     "message": "Betreff kann mit einem Extra-Dialog geändert werden."
   },
   "optionsEmlExport": {
-    "message": "Vorgabeverzeichnis für Dateiexport:"
+    "message": "Vorgabeverzeichnisse für Dateiexport:"
+  },
+  "optionsEmlExportHint": {
+    "message": "Bei mehreren Verzeichnissen wird beim Ablegen zuerst gefragt, in welches Verzeichnis die E-Mail abgelegt werden soll."
   },
   "optionsEmlExportSub": {
     "message": "Unterordner für Dateiexport:"
@@ -61,5 +76,8 @@
   },
   "optionsMoveToTrash": {
     "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben."
+  },
+  "optionsNoDirectories": {
+    "message": "Noch kein Vorgabeverzeichnis eingetragen."
   }
 }

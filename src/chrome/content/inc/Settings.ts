@@ -3,6 +3,7 @@
  */
 export type FindnowOptions = {
     export_eml_use_dir: boolean;
+    // default directories, one per line
     export_eml_dir: string;
     export_eml_use_sub_dir: boolean;
     export_eml_sub_dir: string;
@@ -47,4 +48,25 @@ export const loadSettings = async(): Promise<FindnowOptions> => {
 export const updateSettings = async(changes: Partial<FindnowOptions>): Promise<void> => {
     await browser.storage.local.set({findnow: {...await loadSettings(),
         ...changes}});
+};
+
+/**
+ * Split the default directories field: one directory per line, surrounding
+ * whitespace and empty lines ignored.
+ * @param {string} text
+ * @returns {string[]}
+ */
+export const splitDirectories = (text: string): string[] => text.split(/\r?\n/u).map((dir) => dir.trim()).filter((dir) => dir !== '');
+
+/**
+ * The configured default directories; empty when they are switched off.
+ * @param {FindnowOptions} settings
+ * @returns {string[]}
+ */
+export const defaultDirectories = (settings: FindnowOptions): string[] => {
+    if (!settings.export_eml_use_dir) {
+        return [];
+    }
+
+    return splitDirectories(settings.export_eml_dir);
 };

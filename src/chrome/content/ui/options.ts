@@ -1,4 +1,4 @@
-import {FindnowOptions, loadSettings, updateSettings} from '../inc/Settings';
+import {FindnowOptions, loadSettings, splitDirectories, updateSettings} from '../inc/Settings';
 import {translatePage} from '../inc/Translation';
 
 type BooleanKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends boolean ? K : never}[keyof FindnowOptions];
@@ -10,7 +10,7 @@ type StringKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends string 
 const CHECKBOXES: {id: string; key: BooleanKey; enables?: string[];}[] = [
     {id: 'use_export_eml_dir',
         key: 'export_eml_use_dir',
-        enables: ['export_eml_dir', 'eml_dir_button']},
+        enables: ['export_eml_dirs']},
     {id: 'use_export_eml_sub_dir',
         key: 'export_eml_use_sub_dir',
         enables: ['export_eml_sub_dir']},
@@ -29,8 +29,6 @@ const CHECKBOXES: {id: string; key: BooleanKey; enables?: string[];}[] = [
  * Text inputs: element ID → setting.
  */
 const TEXT_INPUTS: {id: string; key: StringKey;}[] = [
-    {id: 'export_eml_dir',
-        key: 'export_eml_dir'},
     {id: 'export_eml_sub_dir',
         key: 'export_eml_sub_dir'},
     {id: 'filename_abbreviation',
@@ -48,6 +46,64 @@ const updateEnabled = (): void => {
             input(dependent).disabled = !input(id).checked;
         }
     }
+};
+
+/**
+ * Default directories shown in the table (stored one per line).
+ */
+let dirs: string[] = [];
+
+/**
+ * Show the default directories as table rows, each with a remove button;
+ * directories that no longer exist are marked with "!".
+ */
+const renderDirs = async(): Promise<void> => {
+    const removeTitle = browser.i18n.getMessage('optionsButtonRemoveDirectory');
+    const missingTitle = browser.i18n.getMessage('optionsDirectoryMissing');
+    const exists = await Promise.all(dirs.map(async(dir) => browser.findnow.existPath(dir)));
+    const rows = dirs.map((dir, i) => {
+        const row = document.createElement('tr');
+        const mark = row.insertCell();
+        const path = row.insertCell();
+        const button = document.createElement('button');
+        const icon = document.createElement('img');
+
+        mark.className = 'mark';
+
+        if (!exists[i]) {
+            row.classList.add('missing');
+            mark.textContent = '!';
+            mark.title = missingTitle;
+            path.title = missingTitle;
+        }
+
+        path.className = 'path';
+        path.textContent = dir;
+        icon.src = 'images/trash.svg';
+        icon.alt = removeTitle;
+        button.type = 'button';
+        button.className = 'remove';
+        button.title = removeTitle;
+        button.dataset.dir = dir;
+        button.append(icon);
+        row.insertCell().append(button);
+
+        return row;
+    });
+
+    document.querySelector('#export_eml_dirs_table tbody')?.replaceChildren(...rows);
+    document.getElementById('export_eml_dirs_table')!.hidden = dirs.length === 0;
+    document.getElementById('export_eml_dirs_empty')!.hidden = dirs.length > 0;
+};
+
+/**
+ * Store the default directories and show them again.
+ * @param {string[]} newDirs
+ */
+const saveDirs = async(newDirs: string[]): Promise<void> => {
+    dirs = newDirs;
+    await updateSettings({export_eml_dir: dirs.join('\n')});
+    await renderDirs();
 };
 
 /**
@@ -89,16 +145,27 @@ const init = async(): Promise<void> => {
         });
     }
 
-    input('eml_dir_button').onclick = async(): Promise<void> => {
+    dirs = splitDirectories(settings.export_eml_dir);
+    await renderDirs();
+
+    // one listener for the remove buttons of all rows
+    document.getElementById('export_eml_dirs_table')!.addEventListener('click', (event) => {
+        const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button.remove');
+
+        if (button?.dataset.dir !== undefined) {
+            saveDirs(dirs.filter((dir) => dir !== button.dataset.dir)).then();
+        }
+    });
+
+    input('eml_dir_add').onclick = async(): Promise<void> => {
         const path = await browser.findnow.showDirectoryPicker(
-            input('export_eml_dir').value,
+            dirs[dirs.length - 1] ?? '',
             browser.i18n.getMessage('optionsDialogPickDefaultFolderTitle'),
             browser.i18n.getMessage('optionsDialogPickDefaultFolderButtonOK')
         );
 
-        if (path) {
-            input('export_eml_dir').value = path;
-            await save();
+        if (path && !dirs.includes(path)) {
+            await saveDirs([...dirs, path]);
         }
     };
 };

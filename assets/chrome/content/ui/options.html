@@ -18,18 +18,30 @@
     <addon-list type="extension">
       <section>
         <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="use_export_eml_dir">
-            <label for="use_export_eml_dir" data-i18n="optionsEmlExport"></label>
-            <input type="text" id="export_eml_dir" value="">
-            <button id="eml_dir_button" data-i18n="optionsButtonSearch"></button>
+          <div class="card addon directories">
+            <div class="row">
+              <input type="checkbox" id="use_export_eml_dir">
+              <label for="use_export_eml_dir" data-i18n="optionsEmlExport"></label>
+              <img id="use_export_eml_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportHint"
+                   data-i18n-target="title" alt="?">
+            </div>
+            <fieldset id="export_eml_dirs">
+              <table id="export_eml_dirs_table">
+                <tbody></tbody>
+              </table>
+              <p id="export_eml_dirs_empty" data-i18n="optionsNoDirectories"></p>
+              <button type="button" id="eml_dir_add">
+                <img src="images/plus.svg" alt="">
+                <span data-i18n="optionsButtonAddDirectory"></span>
+              </button>
+            </fieldset>
           </div>
         </addon-card>
         <addon-card>
           <div class="card addon">
             <input type="checkbox" id="use_export_eml_sub_dir">
             <label for="use_export_eml_sub_dir" data-i18n="optionsEmlExportSub"></label>
-            <img id="use_export_eml_sub_dir_hint" src="images/questionmark.svg" data-i18n="optionsEmlExportSubHint"
+            <img id="use_export_eml_sub_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportSubHint"
                  data-i18n-target="title" alt="?">
             <input type="text" id="export_eml_sub_dir" value="">
           </div>

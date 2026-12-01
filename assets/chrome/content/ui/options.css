@@ -28,12 +28,82 @@ body {
   width: 350px;
 }
 
-#use_export_eml_sub_dir_hint {
-  cursor: help;
-  width: 15px;
+.card.addon.directories {
+  align-items: stretch;
+  flex-direction: column;
 }
 
-#eml_dir_button {
+.card.addon.directories .row {
+  align-items: center;
+  display: flex;
+}
+
+#export_eml_dirs {
+  border: none;
+  margin: 8px 0 0;
+  padding: 0 0 0 28px;
+}
+
+#export_eml_dirs:disabled {
+  opacity: 0.5;
+}
+
+#export_eml_dirs_table {
+  border-collapse: collapse;
+  min-width: 450px;
+}
+
+#export_eml_dirs_table td {
+  border-bottom: 1px solid var(--in-content-box-border-color);
+  padding: 2px 4px;
+}
+
+#export_eml_dirs_table td.path {
+  font-family: monospace;
+  width: 100%;
+}
+
+#export_eml_dirs_table td.mark {
+  color: #d70022;
+  font-weight: bold;
+  text-align: center;
+  width: 1em;
+}
+
+#export_eml_dirs_table tr.missing td.path {
+  color: #d70022;
+  cursor: help;
+}
+
+#export_eml_dirs_empty {
+  font-style: italic;
+  margin: 4px 0;
+}
+
+#export_eml_dirs button {
+  align-items: center;
   border: 1px solid var(--in-content-box-border-color);
-  min-width: 125px;
+  display: inline-flex;
+  gap: 4px;
+}
+
+#export_eml_dirs button.remove {
+  margin: 0;
+  min-width: auto;
+  padding: 2px 6px;
+}
+
+#export_eml_dirs button img {
+  height: 16px;
+  width: 16px;
+}
+
+#eml_dir_add {
+  margin: 8px 0 0;
+}
+
+.hint {
+  cursor: help;
+  margin-right: 5px;
+  width: 15px;
 }

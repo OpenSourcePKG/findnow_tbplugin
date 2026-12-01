@@ -22,7 +22,7 @@ module.exports = [
         mode: mode,
         entry: {
             'background': `./src/chrome/background.ts`,
-            'content/ui/editsubject': `./src/chrome/content/ui/editsubject.ts`,
+            'content/ui/savedialog': `./src/chrome/content/ui/savedialog.ts`,
             'content/ui/options': './src/chrome/content/ui/options.ts',
         },
         experiments: {

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8"/>
+  <link rel="stylesheet" href="chrome://global/skin/in-content/common.css"/>
+  <link rel="stylesheet" href="savedialog.css"/>
+  <script type="text/javascript" defer="defer" src="savedialog.js"></script>
+  <title data-i18n="dialogSaveHeadingCommon"></title>
+</head>
+<body>
+<div class="dialog">
+  <div class="dialog-content">
+    <div id="directory_container" class="field" hidden>
+      <label for="directory" data-i18n="dialogSaveDirectory"></label>
+      <select id="directory"></select>
+    </div>
+    <div id="subject_container" class="field" hidden>
+      <label for="subject_text" data-i18n="dialogSaveSubject"></label>
+      <input id="subject_text" type="text" value="">
+    </div>
+    <div id="move_to_trash_container">
+      <input type="checkbox" id="move_to_trash" value="1">
+      <label for="move_to_trash" data-i18n="dialogSaveMoveToTrash"></label>
+    </div>
+  </div>
+  <div class="dialog-footer">
+    <button type="button" id="savedialog_save" data-i18n="dialogSaveSave"></button>
+    <button type="button" id="savedialog_cancel" data-i18n="dialogSaveCancel"></button>
+  </div>
+</div>
+</body>
+</html>

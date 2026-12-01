@@ -28,14 +28,14 @@ npm run test:smoke                      # save flow in headless Thunderbird (Doc
 
 ## Layout (short)
 
-- `src/chrome/background.ts` — MV3 event page: message display button → save the email, or open the edit-subject dialog (`?messageId=`). Register listeners synchronously at top level; keep no in-memory state.
+- `src/chrome/background.ts` — MV3 event page: message display button → save the email, or open the save dialog (`?messageId=`) when the subject may be edited or several default directories exist. Register listeners synchronously at top level; keep no in-memory state.
 - `src/chrome/content/inc/` — plain functions, no static-only classes:
-  - `Settings.ts` — `FindnowOptions`, `loadSettings()` (merged with defaults), `updateSettings(changes)`.
+  - `Settings.ts` — `FindnowOptions`, `loadSettings()` (merged with defaults), `updateSettings(changes)`, `defaultDirectories()` (`export_eml_dir` holds one directory per line).
   - `Mail.ts` — MV3 message API wrappers (`getDisplayedMessages`, `getRaw` as binary string, `delete` options, `specialUse`).
   - `Filename.ts` — `buildFilename()`, `formatDate()`, `sanitizeFilename()`, `joinPath()`.
-  - `SaveEml.ts` — `pickSaveFolder()`, `saveMessageAsEml()` (the shared save flow).
+  - `SaveEml.ts` — `pickSaveFolder()`, `preselectedDirectory()`, `saveMessageAsEml()` (the shared save flow).
   - `Translation.ts` — `translatePage()` for `data-i18n` attributes.
-- `src/chrome/content/ui/editsubject.ts` — dialog to edit the subject before saving.
+- `src/chrome/content/ui/savedialog.ts` — save dialog: choose one of several default directories and/or edit the subject before saving.
 - `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables.
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
 - `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).

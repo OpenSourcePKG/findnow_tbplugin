@@ -10,8 +10,8 @@
 /* eslint-disable no-await-in-loop */
 import {MessageHeader} from 'mozilla-webext-types';
 import {getDisplayedMessage, getFullSubject} from '../chrome/content/inc/Mail';
-import {saveMessageAsEml} from '../chrome/content/inc/SaveEml';
-import {loadSettings, updateSettings} from '../chrome/content/inc/Settings';
+import {pickSaveFolder, preselectedDirectory, saveMessageAsEml} from '../chrome/content/inc/SaveEml';
+import {defaultDirectories, loadSettings, updateSettings} from '../chrome/content/inc/Settings';
 
 const OUT_DIR = '/out';
 
@@ -99,7 +99,8 @@ const run = async(): Promise<void> => {
 
     // save flow incl. subfolder, abbreviation and trash
     const settings = await loadSettings();
-    const saved = await saveMessageAsEml(message, settings, subject, true);
+    const saved = await saveMessageAsEml(message, settings, {subject,
+        trash: true});
 
     check('saveMessageAsEml returns true', saved);
     check('picker preselects nothing on first use', pickerCalls[0] === '', pickerCalls);
@@ -125,7 +126,8 @@ const run = async(): Promise<void> => {
 
     // second save: picker preselects the last used directory; message in trash stays there
     if (trashed) {
-        const savedAgain = await saveMessageAsEml(trashed, await loadSettings(), 'second', true);
+        const savedAgain = await saveMessageAsEml(trashed, await loadSettings(), {subject: 'second',
+            trash: true});
 
         check('second save returns true', savedAgain);
         check('picker preselects the last used directory', pickerCalls[1] === `${OUT_DIR}/sub`, pickerCalls);
@@ -134,6 +136,32 @@ const run = async(): Promise<void> => {
 
         check('message in the trash is not deleted again', still.length === 1 && folderUse(still[0]).includes('trash'), still.map(folderUse));
     }
+
+    // multiple default directories (#39): one per line, whitespace and empty lines ignored
+    await updateSettings({export_eml_use_dir: true,
+        export_eml_dir: ' /a \n\n/out\r\n/c\n'});
+
+    const multi = await loadSettings();
+
+    check('default directories split per line', JSON.stringify(defaultDirectories(multi)) === '["/a","/out","/c"]', defaultDirectories(multi));
+    check('save dialog preselects the directory containing the last used one', preselectedDirectory(multi) === '/out', preselectedDirectory(multi));
+
+    check('save dialog preselects "other directory" when the last used one is outside', preselectedDirectory({...multi,
+        last_used_directory: '/elsewhere'}) === '', preselectedDirectory(multi));
+    check('save dialog preselects the first directory when nothing was saved yet', preselectedDirectory({...multi,
+        last_used_directory: ''}) === '/a');
+
+    await pickSaveFolder(multi, '/c');
+    check('picker preselects the directory chosen in the save dialog', pickerCalls[pickerCalls.length - 1] === '/c', pickerCalls);
+
+    // a single default directory works like before
+    await updateSettings({export_eml_dir: '/only'});
+    await pickSaveFolder(await loadSettings());
+    check('picker preselects the only default directory', pickerCalls[pickerCalls.length - 1] === '/only', pickerCalls);
+
+    // switched off: the last used directory
+    await updateSettings({export_eml_use_dir: false});
+    check('no default directories when switched off', defaultDirectories(await loadSettings()).length === 0);
 };
 
 run().catch((e) => {

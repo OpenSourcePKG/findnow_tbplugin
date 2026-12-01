@@ -1,24 +1,30 @@
 {
-  "dialogEditSubjectCancel": {
-    "message": "Cancel"
-  },
-  "dialogEditSubjectHeadingCommon": {
-    "message": "Edit subject"
-  },
-  "dialogEditSubjectMoveToTrash": {
-    "message": "After storing, move the email to the trash folder."
-  },
-  "dialogEditSubjectSave": {
-    "message": "Save"
-  },
-  "dialogEditSubjectSubject": {
-    "message": "Please indicate your change in the subject:"
-  },
   "dialogPickSaveFolderButtonOK": {
     "message": "Save"
   },
   "dialogPickSaveFolderTitle": {
     "message": "Save to"
+  },
+  "dialogSaveCancel": {
+    "message": "Cancel"
+  },
+  "dialogSaveDirectory": {
+    "message": "Target directory:"
+  },
+  "dialogSaveHeadingCommon": {
+    "message": "Store email"
+  },
+  "dialogSaveMoveToTrash": {
+    "message": "After storing, move the email to the trash folder."
+  },
+  "dialogSaveOtherDirectory": {
+    "message": "Other directory …"
+  },
+  "dialogSaveSave": {
+    "message": "Save"
+  },
+  "dialogSaveSubject": {
+    "message": "Please indicate your change in the subject:"
   },
   "extensionDescription": {
     "message": "Allows exporting messages and folders for FindNow"
@@ -35,20 +41,29 @@
   "optionsAddTimeLabel": {
     "message": "Add time to date"
   },
-  "optionsButtonSearch": {
-    "message": "Search"
+  "optionsButtonAddDirectory": {
+    "message": "Add directory"
+  },
+  "optionsButtonRemoveDirectory": {
+    "message": "Remove directory"
   },
   "optionsDialogPickDefaultFolderButtonOK": {
     "message": "Choose"
   },
   "optionsDialogPickDefaultFolderTitle": {
-    "message": "Choose default directory"
+    "message": "Add default directory"
+  },
+  "optionsDirectoryMissing": {
+    "message": "Directory not found"
   },
   "optionsEditSubject": {
     "message": "Subject can be changed with an extra dialog."
   },
   "optionsEmlExport": {
-    "message": "Default directory for file export:"
+    "message": "Default directories for file export:"
+  },
+  "optionsEmlExportHint": {
+    "message": "With more than one directory, storing an email first asks which directory to use."
   },
   "optionsEmlExportSub": {
     "message": "Subfolder for file export:"
@@ -61,5 +76,8 @@
   },
   "optionsMoveToTrash": {
     "message": "After storing, move the email to the trash folder."
+  },
+  "optionsNoDirectories": {
+    "message": "No default directory added yet."
   }
 }

@@ -2,6 +2,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html, body {
   background-color: var(--in-content-categories-background);
   height: 100%;
@@ -25,6 +29,15 @@ html, body {
   margin-top: 5px;
 }
 
+.dialog .dialog-content .field {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialog .dialog-content .field label {
+  margin: 4px;
+}
+
 .dialog .dialog-content #move_to_trash_container {
   align-items: center;
   display: flex;
@@ -36,21 +49,20 @@ html, body {
   justify-content: end;
 }
 
-#subject_text_label,
 #move_to_trash {
   margin: 4px;
 }
 
-#editsubject_save,
-#editsubject_cancel {
+#savedialog_save,
+#savedialog_cancel {
   border: 1px solid var(--in-content-box-border-color);
 }
 
-#editsubject_save {
+#savedialog_save {
   background-color: #1373d9;
   color: white;
 }
 
-#editsubject_save:hover {
+#savedialog_save:hover {
   background-color: #1c83e4;
 }

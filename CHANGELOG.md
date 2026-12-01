@@ -26,6 +26,15 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   `accountsRead`, `compose`, `downloads`, `idle`, `messagesModify`,
   `messagesMove`, `tabs` and `theme` permissions were removed.
 
+- **Multiple default directories** (#39). The settings page lists the
+  default directories in a table: "+ Add directory" opens the directory
+  picker, the trash button removes an entry, and directories that no longer
+  exist are marked with a red "!". With one directory FindNow works as before.
+  With more than one, storing an email first opens a dialog to choose the
+  target directory or "Other directory …" (preselected: the one used last),
+  then the directory picker opens in that directory as usual. The edit-subject dialog became this save
+  dialog: it shows the directory choice and/or the subject field as needed.
+
 - **New add-on icon.** The small "FN" lettering (a single 64 px image with a
   wide transparent margin) is replaced by a magnifier that fills the icon, in
   the same style as the projektXD add-on. The icon now ships in 16 / 32 / 48 /

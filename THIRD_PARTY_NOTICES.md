@@ -4,7 +4,9 @@
 
 The FindNow icon (`doc/images/findnow-icon.svg`, the rendered
 `assets/chrome/content/images/findnow-*.png` and `findnow-action.svg`) is based
-on the "search" icon of [Tabler Icons](https://tabler.io/icons).
+on the "search" icon of [Tabler Icons](https://tabler.io/icons). The settings
+page icons `assets/chrome/content/ui/images/plus.svg` and `trash.svg` are the
+Tabler Icons "plus" and "trash".
 
 MIT License
 
