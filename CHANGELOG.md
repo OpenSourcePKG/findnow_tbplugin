@@ -35,6 +35,10 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
 
 ### Fixed
 
+- German umlauts and other non-ASCII characters in the subject are kept in
+  the file name instead of being replaced by `_` (#37). Only characters that
+  are not allowed in file names (`/ \ : , < > * ? " |` and control
+  characters) are still replaced.
 - Settings saved by an older version no longer miss options added later:
   stored settings are now merged with the defaults.
 

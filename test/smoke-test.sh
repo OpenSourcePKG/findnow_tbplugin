@@ -6,7 +6,8 @@
 # starts Thunderbird with a fresh profile (Local Folders only), imports
 # test/fixtures/message.eml into a new folder and checks:
 #   - the checks reported by the smoke test (settings, displayed message,
-#     subject, save flow, subfolder, last used directory, trash), and
+#     subject, save flow, subfolder, last used directory, trash),
+#   - that umlauts in the subject are kept in the file name (#37), and
 #   - that the written .eml matches the test message byte for byte.
 #
 # KEEP=1 keeps the temporary directory (profile, output) for debugging.
@@ -77,6 +78,13 @@ if [ -z "$eml" ]; then
     echo "FAIL .eml written into the subfolder"; status=1
 else
     echo "PASS .eml written into the subfolder: $(basename "$eml")"
+    # Umlauts are valid in file names on Windows, Linux and macOS and must
+    # not be replaced (#37).
+    if [[ "$(basename "$eml")" == *"äöü"* ]]; then
+        echo "PASS umlauts kept in the file name"
+    else
+        echo "FAIL umlauts kept in the file name"; status=1
+    fi
     # Thunderbird adds X-Mozilla-* headers when it stores a message locally
     # and may normalize line endings; everything else must be byte-identical
     # (proves the raw source, incl. UTF-8, is written unchanged).
