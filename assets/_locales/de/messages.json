@@ -51,6 +51,24 @@
   "dialogSaveSubjectMultiple": {
     "message": "Gemeinsamer Name (wird durchnummeriert):"
   },
+  "dialogUrlChangeBody": {
+    "message": "Benutzername, Passwort und automatische Anmeldung gehören zur bisherigen Adresse. Sie werden zurückgesetzt und der Zugriff auf die bisherige Adresse wird entzogen."
+  },
+  "dialogUrlChangeCancel": {
+    "message": "Abbrechen"
+  },
+  "dialogUrlChangeConfirm": {
+    "message": "Mit neuer URL fortfahren"
+  },
+  "dialogUrlChangeNew": {
+    "message": "Neu"
+  },
+  "dialogUrlChangeOld": {
+    "message": "Bisher"
+  },
+  "dialogUrlChangeTitle": {
+    "message": "FindNow-URL ändern?"
+  },
   "extensionDescription": {
     "message": "Ermöglicht das Exportieren von Nachrichten und Ordnern für FindNow"
   },
@@ -68,6 +86,12 @@
   },
   "optionsAddTimeLabel": {
     "message": "Uhrzeit zum Datum hinzufügen"
+  },
+  "optionsAutoLogin": {
+    "message": "Automatisch anmelden"
+  },
+  "optionsAutoLoginHint": {
+    "message": "Beim Öffnen direkt mit den hinterlegten Daten anmelden. Benutzername und Passwort werden lokal in Thunderbird gespeichert und ausschließlich zur Anmeldung an die eingetragene FindNow-Adresse gesendet."
   },
   "optionsButtonAddDirectory": {
     "message": "Verzeichnis hinzufügen"
@@ -107,5 +131,38 @@
   },
   "optionsNoDirectories": {
     "message": "Noch kein Vorgabeverzeichnis eingetragen."
+  },
+  "optionsPassword": {
+    "message": "Passwort:"
+  },
+  "optionsPermissionGrant": {
+    "message": "Aktivieren"
+  },
+  "optionsPermissionMissing": {
+    "message": "Zugriff fehlt – für die automatische Anmeldung jetzt aktivieren."
+  },
+  "optionsPermissionOk": {
+    "message": "Zugriff erteilt"
+  },
+  "optionsSectionWeb": {
+    "message": "FindNow-Weboberfläche"
+  },
+  "optionsSectionWebHelp": {
+    "message": "Die Weboberfläche wird über den FindNow-Eintrag in der linken Spaces-Leiste geöffnet."
+  },
+  "optionsShowPassword": {
+    "message": "Anzeigen"
+  },
+  "optionsUnconfiguredHint": {
+    "message": "Bitte zuerst die Adresse der FindNow-Weboberfläche eintragen."
+  },
+  "optionsUrl": {
+    "message": "URL:"
+  },
+  "optionsUrlInvalid": {
+    "message": "Ungültige URL: Nur https:// ist erlaubt."
+  },
+  "optionsUsername": {
+    "message": "Benutzer:"
   }
 }

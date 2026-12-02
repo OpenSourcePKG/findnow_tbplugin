@@ -24,6 +24,8 @@ module.exports = [
             'background': `./src/chrome/background.ts`,
             'content/ui/savedialog': `./src/chrome/content/ui/savedialog.ts`,
             'content/ui/options': './src/chrome/content/ui/options.ts',
+            'content/ui/launcher': './src/chrome/content/ui/launcher.ts',
+            'content/scripts/favicon': './src/chrome/content/scripts/favicon.ts',
         },
         experiments: {
             syncWebAssembly: true,
@@ -37,7 +39,12 @@ module.exports = [
         },
         module: {
             rules: [
-                ...tsLoaderRules
+                ...tsLoaderRules,
+                {
+                    // SVG imports as raw source (favicon data: URI)
+                    test: /\.svg$/,
+                    type: 'asset/source'
+                }
             ]
         },
         resolve: {

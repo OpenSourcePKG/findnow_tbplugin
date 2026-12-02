@@ -13,6 +13,12 @@ export type FindnowOptions = {
     allow_edit_subject: boolean;
     move_to_trash: boolean;
 
+    // FindNow web interface (space in the spaces toolbar), https only
+    findnow_url: string;
+    username: string;
+    password: string;
+    autologin: boolean;
+
     // remembered by the add-on, not shown in the settings
     last_used_directory: string;
 };
@@ -27,6 +33,10 @@ const DEFAULTS: FindnowOptions = {
     filename_abbreviation: '',
     allow_edit_subject: false,
     move_to_trash: false,
+    findnow_url: '',
+    username: '',
+    password: '',
+    autologin: false,
     last_used_directory: ''
 };
 

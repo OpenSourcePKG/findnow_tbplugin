@@ -28,15 +28,18 @@ npm run test:smoke                      # save flow in headless Thunderbird (Doc
 
 ## Layout (short)
 
-- `src/chrome/background.ts` — MV3 event page: message display button and message list context menu (`menus`, created in `runtime.onInstalled`) → save the emails, or open the save dialog (`?messageIds=1,2,3`) when the subject may be edited or several default directories exist. Register listeners synchronously at top level; keep no in-memory state.
+- `src/chrome/background.ts` — MV3 event page: message display button and message list context menu (`menus`, created in `runtime.onInstalled`) → save the emails, or open the save dialog (`?messageIds=1,2,3`) when the subject may be edited or several default directories exist. Also the FindNow space (`ensureSpace()`, always pointing at the fixed launcher page), auto-login on FindNow tabs (`tabs.onUpdated`/`onActivated`) and the favicon content script for the configured origin. Register listeners synchronously at top level; keep no in-memory state.
 - `src/chrome/content/inc/` — plain functions, no static-only classes:
   - `Settings.ts` — `FindnowOptions`, `loadSettings()` (merged with defaults), `updateSettings(changes)`, `defaultDirectories()` (`export_eml_dir` holds one directory per line).
   - `Mail.ts` — MV3 message API wrappers (`getDisplayedMessages`, `getAllMessages` for paginated lists, `getRaw` as binary string, `delete` options, `specialUse`).
   - `Filename.ts` — `buildFilename()`, `formatDate()`, `sanitizeFilename()`, `joinPath()`.
   - `SaveEml.ts` — `pickSaveFolder()`, `preselectedDirectory()`, `uniqueEmlPath()` (never overwrites, appends " (2)"), `saveMessagesAsEml()` (the shared save flow, one picker for all messages, counter for a common name).
   - `Translation.ts` — `translatePage()` for `data-i18n` attributes.
+  - `FindnowWeb.ts` — web interface: `launcherTarget()`, https/origin checks, `apiUrl()`, sign-in API `isLoggedIn()` / `login()` (`backend/main/Init`, `backend/main/Login` like projektXD, but the login body is `{user: {name, password}}`).
+- `src/chrome/content/ui/launcher.ts` — target of the FindNow space: redirects to the configured https URL, otherwise to the settings page (`?unconfigured=1`). The space URL never changes, since updating it navigates the space's open tab.
+- `src/chrome/content/scripts/favicon.ts` — content script that puts the add-on icon on the FindNow tab (the web interface sets an empty favicon).
 - `src/chrome/content/ui/savedialog.ts` — save dialog for one or several emails: choose one of several default directories and/or edit the (common) name before saving.
-- `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables.
+- `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables; `initWeb()` handles the web interface card (URL, host access via `permissions.request` inside the user gesture, credentials, auto-login, URL change dialog).
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
 - `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).
 - `src/chrome/globals.d.ts` — global `browser` type (WebExtension API + `browser.findnow`).

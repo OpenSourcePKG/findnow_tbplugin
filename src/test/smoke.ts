@@ -10,6 +10,7 @@
 /* eslint-disable no-await-in-loop */
 import {MessageHeader} from 'mozilla-webext-types';
 import {formatDate} from '../chrome/content/inc/Filename';
+import {apiUrl, hostPattern, isOnFindnow, launcherTarget} from '../chrome/content/inc/FindnowWeb';
 import {getDisplayedMessages, getFullSubject} from '../chrome/content/inc/Mail';
 import {pickSaveFolder, preselectedDirectory, saveMessageAsEml, saveMessagesAsEml} from '../chrome/content/inc/SaveEml';
 import {defaultDirectories, loadSettings, updateSettings} from '../chrome/content/inc/Settings';
@@ -214,6 +215,36 @@ const run = async(): Promise<void> => {
     }
 
     check('several messages moved to the trash', batchTrashed === 2, batchTrashed);
+
+    // FindNow web interface (#4): launcher target, API URLs, origin checks
+    const web = await loadSettings();
+    const optionsUrl = 'moz-extension://x/chrome/content/ui/options.html';
+
+    check('launcher opens the settings without a URL', launcherTarget(web, optionsUrl) === `${optionsUrl}?unconfigured=1`);
+    check('launcher opens the settings for an http URL', launcherTarget({...web,
+        findnow_url: 'http://findnow.example.com/'}, optionsUrl) === `${optionsUrl}?unconfigured=1`);
+    check('launcher opens the settings for a malformed URL', launcherTarget({...web,
+        findnow_url: 'findnow'}, optionsUrl) === `${optionsUrl}?unconfigured=1`);
+    check('launcher opens an https URL', launcherTarget({...web,
+        findnow_url: 'https://findnow.example.com/fn/'}, optionsUrl) === 'https://findnow.example.com/fn/');
+
+    const apiUrls = ['https://h.example/fn', 'https://h.example/fn/', 'https://h.example/fn/index.html?x=1#y'].map((u) => apiUrl(u, 'backend/main/Init'));
+
+    check('API URL relative to the instance directory', apiUrls.every((u) => u === 'https://h.example/fn/backend/main/Init'), apiUrls);
+    check('host pattern of the origin', hostPattern('https://h.example:8443/fn/') === 'https://h.example:8443/*', hostPattern('https://h.example:8443/fn/'));
+    check('tab on the FindNow origin', isOnFindnow('https://h.example/fn/#/search', 'https://h.example/fn/'));
+    check('tab on another origin', !isOnFindnow('https://h.example.evil/fn/', 'https://h.example/fn/') && !isOnFindnow('https://h.example/', 'http://h.example/'));
+
+    // the spaces API accepts the fixed launcher page
+    const spaces = (browser as any).spaces;
+    const launcherUrl = (browser.runtime as any).getURL('chrome/content/ui/launcher.html');
+
+    await spaces.create('findnow_smoke', launcherUrl, {title: 'FindNow',
+        defaultIcons: 'chrome/content/images/findnow-action.svg'});
+
+    const [space] = await spaces.query({name: 'findnow_smoke'});
+
+    check('space created for the launcher page', space?.name === 'findnow_smoke' && space.isSelfOwned === true, space);
 };
 
 run().catch((e) => {

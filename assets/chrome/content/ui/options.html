@@ -15,8 +15,37 @@
     </div>
   </addon-page-header>
   <div id="main">
+    <p id="unconfigured_hint" data-i18n="optionsUnconfiguredHint" hidden></p>
     <addon-list type="extension">
       <section>
+        <addon-card>
+          <div class="card addon web">
+            <h2 data-i18n="optionsSectionWeb"></h2>
+            <p class="help" data-i18n="optionsSectionWebHelp"></p>
+            <div class="row">
+              <label for="findnow_url" data-i18n="optionsUrl"></label>
+              <input type="url" id="findnow_url" placeholder="https://findnow.example.com/" autocomplete="off" spellcheck="false">
+              <button type="button" id="permission_grant" data-i18n="optionsPermissionGrant"></button>
+            </div>
+            <p id="url_invalid" class="status error" data-i18n="optionsUrlInvalid" hidden></p>
+            <p id="permission_missing" class="status warning" data-i18n="optionsPermissionMissing" hidden></p>
+            <p id="permission_ok" class="status ok" data-i18n="optionsPermissionOk" hidden></p>
+            <div class="row">
+              <label for="username" data-i18n="optionsUsername"></label>
+              <input type="text" id="username" autocomplete="username" spellcheck="false">
+            </div>
+            <div class="row">
+              <label for="password" data-i18n="optionsPassword"></label>
+              <input type="password" id="password" autocomplete="current-password">
+              <button type="button" id="toggle_password" data-i18n="optionsShowPassword"></button>
+            </div>
+            <div class="row">
+              <input type="checkbox" id="autologin">
+              <label for="autologin" data-i18n="optionsAutoLogin"></label>
+              <img class="hint" src="images/questionmark.svg" data-i18n="optionsAutoLoginHint" data-i18n-target="title" alt="?">
+            </div>
+          </div>
+        </addon-card>
         <addon-card>
           <div class="card addon directories">
             <div class="row">
@@ -75,5 +104,19 @@
     </addon-list>
   </div>
 </div>
+<dialog id="url_change_dialog">
+  <h2 data-i18n="dialogUrlChangeTitle"></h2>
+  <p data-i18n="dialogUrlChangeBody"></p>
+  <dl>
+    <dt data-i18n="dialogUrlChangeOld"></dt>
+    <dd><code id="url_change_old"></code></dd>
+    <dt data-i18n="dialogUrlChangeNew"></dt>
+    <dd><code id="url_change_new"></code></dd>
+  </dl>
+  <div class="actions">
+    <button type="button" id="url_change_cancel" data-i18n="dialogUrlChangeCancel"></button>
+    <button type="button" id="url_change_confirm" class="primary" data-i18n="dialogUrlChangeConfirm"></button>
+  </div>
+</dialog>
 </body>
 </html>

@@ -107,3 +107,87 @@ body {
   margin-right: 5px;
   width: 15px;
 }
+
+#unconfigured_hint {
+  background: var(--in-content-box-info-background, #e8f0fe);
+  border-radius: 4px;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+}
+
+.card.addon.web {
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.card.addon.web h2 {
+  font-size: 1.1em;
+  margin: 0;
+}
+
+.card.addon.web .help {
+  margin: 0 0 4px;
+  opacity: 0.8;
+}
+
+.card.addon.web .row {
+  align-items: center;
+  display: flex;
+}
+
+.card.addon.web .row > label:first-child {
+  min-width: 110px;
+}
+
+.card.addon.web input[type=url],
+.card.addon.web input[type=password] {
+  width: 350px;
+}
+
+.card.addon.web input.invalid {
+  border-color: #d70022;
+  outline-color: #d70022;
+}
+
+.status {
+  margin: 0 0 0 115px;
+}
+
+.status.error {
+  color: #d70022;
+}
+
+.status.warning {
+  color: #a4470a;
+}
+
+.status.ok {
+  color: #058b00;
+}
+
+#url_change_dialog {
+  max-width: 480px;
+}
+
+#url_change_dialog h2 {
+  font-size: 1.1em;
+  margin-top: 0;
+}
+
+#url_change_dialog dl {
+  display: grid;
+  gap: 4px 12px;
+  grid-template-columns: max-content 1fr;
+}
+
+#url_change_dialog dd {
+  margin: 0;
+  word-break: break-all;
+}
+
+#url_change_dialog .actions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}

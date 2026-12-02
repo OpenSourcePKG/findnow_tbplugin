@@ -1,3 +1,4 @@
+import {hostPattern, isHttpsUrl, normalizeUrl} from '../inc/FindnowWeb';
 import {FindnowOptions, loadSettings, splitDirectories, updateSettings} from '../inc/Settings';
 import {translatePage} from '../inc/Translation';
 
@@ -123,6 +124,219 @@ const save = async(): Promise<void> => {
     await updateSettings(changes);
 };
 
+type PermissionsApi = {
+    contains(permissions: {origins: string[];}): Promise<boolean>;
+    request(permissions: {origins: string[];}): Promise<boolean>;
+    remove(permissions: {origins: string[];}): Promise<boolean>;
+};
+
+const permissions = (): PermissionsApi => browser.permissions as unknown as PermissionsApi;
+
+const element = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
+
+/**
+ * Result of taking over the URL typed into the URL field.
+ */
+type UrlCommit = 'unchanged'|'committed'|'invalid'|'needsConfirm';
+
+/**
+ * FindNow web interface card: URL (https only), host access, credentials and
+ * auto-login. Credentials belong to one instance: changing the URL of a
+ * configured instance asks first, then resets them and revokes the old host
+ * access.
+ * @param {FindnowOptions} settings the loaded settings, kept up to date here
+ */
+const initWeb = (settings: FindnowOptions): void => {
+    const url = input('findnow_url');
+    const username = input('username');
+    const password = input('password');
+    const autologin = input('autologin');
+    const dialog = element<HTMLDialogElement>('url_change_dialog');
+
+    const fill = (): void => {
+        url.value = settings.findnow_url;
+        username.value = settings.username;
+        // the password is never shown again, the placeholder tells that one is stored
+        password.value = '';
+        password.placeholder = settings.password ? '••••••••' : '';
+        autologin.checked = settings.autologin;
+    };
+
+    const showInvalid = (invalid: boolean): void => {
+        url.classList.toggle('invalid', invalid);
+        element('url_invalid').hidden = !invalid;
+    };
+
+    const refreshStatus = async(): Promise<void> => {
+        const pattern = isHttpsUrl(settings.findnow_url) ? hostPattern(settings.findnow_url) : null;
+        const granted = pattern !== null && await permissions().contains({origins: [pattern]});
+
+        element('permission_ok').hidden = !granted;
+        element('permission_missing').hidden = granted || pattern === null;
+    };
+
+    const saveWeb = async(): Promise<void> => {
+        settings.username = username.value;
+
+        if (password.value !== '') {
+            settings.password = password.value;
+        }
+
+        settings.autologin = autologin.checked;
+        await updateSettings({findnow_url: settings.findnow_url,
+            username: settings.username,
+            password: settings.password,
+            autologin: settings.autologin});
+        fill();
+        await refreshStatus();
+    };
+
+    // synchronous: called right before permissions.request(), which needs the user gesture
+    const commitUrl = (): UrlCommit => {
+        const newUrl = url.value.trim();
+
+        if (normalizeUrl(newUrl) === normalizeUrl(settings.findnow_url)) {
+            showInvalid(false);
+            return 'unchanged';
+        }
+
+        if (newUrl !== '' && !isHttpsUrl(newUrl)) {
+            showInvalid(true);
+            return 'invalid';
+        }
+
+        showInvalid(false);
+
+        if (settings.findnow_url !== '' && (settings.username !== '' || settings.password !== '' || settings.autologin)) {
+            return 'needsConfirm';
+        }
+
+        settings.findnow_url = newUrl;
+        return 'committed';
+    };
+
+    const openDialog = (): void => {
+        if (dialog.open) {
+            return;
+        }
+
+        element('url_change_old').textContent = settings.findnow_url;
+        element('url_change_new').textContent = url.value.trim();
+        dialog.dataset.newUrl = url.value.trim();
+        dialog.showModal();
+    };
+
+    const confirmUrlChange = async(newUrl: string): Promise<void> => {
+        const oldPattern = hostPattern(settings.findnow_url);
+
+        settings.findnow_url = newUrl;
+        settings.username = '';
+        settings.password = '';
+        settings.autologin = false;
+        fill();
+        await saveWeb();
+
+        // access to the previous instance is no longer needed
+        if (oldPattern && oldPattern !== hostPattern(newUrl)) {
+            await permissions().remove({origins: [oldPattern]});
+            await refreshStatus();
+        }
+    };
+
+    // grant host access for the configured origin (within the user gesture)
+    const requestAccess = (onDone: (granted: boolean) => void): void => {
+        const pattern = hostPattern(settings.findnow_url);
+
+        if (!pattern || !isHttpsUrl(settings.findnow_url)) {
+            showInvalid(true);
+            onDone(false);
+            return;
+        }
+
+        permissions().request({origins: [pattern]}).then(onDone).catch((e) => {
+            console.error('FindNow: permission request failed', e);
+            onDone(false);
+        });
+    };
+
+    fill();
+    refreshStatus().then();
+
+    element('url_change_cancel').addEventListener('click', () => dialog.close('cancel'));
+    element('url_change_confirm').addEventListener('click', () => dialog.close('confirm'));
+    // fires for both buttons and Esc
+    dialog.addEventListener('close', () => {
+        const newUrl = dialog.dataset.newUrl ?? '';
+
+        delete dialog.dataset.newUrl;
+
+        if (dialog.returnValue === 'confirm') {
+            confirmUrlChange(newUrl).then();
+        } else {
+            fill();
+        }
+
+        dialog.returnValue = '';
+    });
+
+    url.addEventListener('change', () => {
+        const result = commitUrl();
+
+        if (result === 'committed') {
+            saveWeb().then();
+        } else if (result === 'needsConfirm') {
+            openDialog();
+        }
+    });
+
+    username.addEventListener('change', () => {
+        saveWeb().then();
+    });
+    password.addEventListener('change', () => {
+        saveWeb().then();
+    });
+
+    element('toggle_password').addEventListener('click', () => {
+        password.type = password.type === 'password' ? 'text' : 'password';
+    });
+
+    element('permission_grant').addEventListener('click', () => {
+        const result = commitUrl();
+
+        if (result === 'needsConfirm') {
+            openDialog();
+        } else if (result !== 'invalid') {
+            requestAccess(() => {
+                saveWeb().then();
+            });
+        }
+    });
+
+    // auto-login needs host access: request it right in the toggle's user gesture
+    autologin.addEventListener('change', () => {
+        if (!autologin.checked) {
+            saveWeb().then();
+            return;
+        }
+
+        const result = commitUrl();
+
+        if (result === 'invalid' || result === 'needsConfirm') {
+            autologin.checked = false;
+
+            if (result === 'needsConfirm') {
+                openDialog();
+            }
+            return;
+        }
+
+        requestAccess((granted) => {
+            autologin.checked = granted;
+            saveWeb().then();
+        });
+    });
+};
+
 const init = async(): Promise<void> => {
     translatePage();
 
@@ -137,6 +351,8 @@ const init = async(): Promise<void> => {
     }
 
     updateEnabled();
+    initWeb(settings);
+    element('unconfigured_hint').hidden = !new URLSearchParams(window.location.search).has('unconfigured');
 
     for (const id of [...CHECKBOXES, ...TEXT_INPUTS].map((entry) => entry.id)) {
         input(id).addEventListener('change', () => {

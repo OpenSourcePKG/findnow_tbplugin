@@ -44,6 +44,19 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   failed email does not stop the others; the dialog reports how many were
   saved.
 
+- **FindNow tab in the spaces toolbar** (#4). A new FindNow entry in the
+  spaces toolbar on the left opens the FindNow web interface in a tab, like
+  the projektXD add-on. The address is set in a new "FindNow web interface"
+  card on the settings page (https only; an invalid address is marked at the
+  field). Without an address the entry opens the settings page with a hint.
+  Optionally the add-on signs in automatically with a stored user name and
+  password, also again when the session has expired and the tab is shown.
+  For this, access to exactly the configured address is requested ("Activate"
+  or when switching on automatic sign-in; optional host permission
+  `https://*/*`, new permission `scripting`). Changing the address of a
+  configured instance asks first, resets the credentials and revokes access to
+  the previous address. The FindNow tab shows the add-on icon.
+
 - **New add-on icon.** The small "FN" lettering (a single 64 px image with a
   wide transparent margin) is replaced by a magnifier that fills the icon, in
   the same style as the projektXD add-on. The icon now ships in 16 / 32 / 48 /

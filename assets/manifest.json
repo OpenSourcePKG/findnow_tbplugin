@@ -45,6 +45,9 @@
     "type": "button"
   },
   "name": "__MSG_extensionName__",
+  "optional_host_permissions": [
+    "https://*/*"
+  ],
   "options_ui": {
     "browser_style": false,
     "open_in_tab": true,
@@ -54,6 +57,7 @@
     "menus",
     "messagesDelete",
     "messagesRead",
+    "scripting",
     "storage"
   ],
   "version": "5.0"

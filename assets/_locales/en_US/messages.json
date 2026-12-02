@@ -51,6 +51,24 @@
   "dialogSaveSubjectMultiple": {
     "message": "Common name (numbered):"
   },
+  "dialogUrlChangeBody": {
+    "message": "User name, password and automatic sign-in belong to the previous address. They are reset and access to the previous address is revoked."
+  },
+  "dialogUrlChangeCancel": {
+    "message": "Cancel"
+  },
+  "dialogUrlChangeConfirm": {
+    "message": "Continue with the new URL"
+  },
+  "dialogUrlChangeNew": {
+    "message": "New"
+  },
+  "dialogUrlChangeOld": {
+    "message": "Previous"
+  },
+  "dialogUrlChangeTitle": {
+    "message": "Change the FindNow URL?"
+  },
   "extensionDescription": {
     "message": "Allows exporting messages and folders for FindNow"
   },
@@ -68,6 +86,12 @@
   },
   "optionsAddTimeLabel": {
     "message": "Add time to date"
+  },
+  "optionsAutoLogin": {
+    "message": "Sign in automatically"
+  },
+  "optionsAutoLoginHint": {
+    "message": "Sign in with the stored credentials when the web interface opens. User name and password are stored locally in Thunderbird and only sent to the configured FindNow address to sign in."
   },
   "optionsButtonAddDirectory": {
     "message": "Add directory"
@@ -107,5 +131,38 @@
   },
   "optionsNoDirectories": {
     "message": "No default directory added yet."
+  },
+  "optionsPassword": {
+    "message": "Password:"
+  },
+  "optionsPermissionGrant": {
+    "message": "Activate"
+  },
+  "optionsPermissionMissing": {
+    "message": "Access missing – activate it now for the automatic sign-in."
+  },
+  "optionsPermissionOk": {
+    "message": "Access granted"
+  },
+  "optionsSectionWeb": {
+    "message": "FindNow web interface"
+  },
+  "optionsSectionWebHelp": {
+    "message": "The web interface opens from the FindNow entry in the spaces toolbar on the left."
+  },
+  "optionsShowPassword": {
+    "message": "Show"
+  },
+  "optionsUnconfiguredHint": {
+    "message": "Please enter the address of the FindNow web interface first."
+  },
+  "optionsUrl": {
+    "message": "URL:"
+  },
+  "optionsUrlInvalid": {
+    "message": "Invalid URL: only https:// is allowed."
+  },
+  "optionsUsername": {
+    "message": "User:"
   }
 }
