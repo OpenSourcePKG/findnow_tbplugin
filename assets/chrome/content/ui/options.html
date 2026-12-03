@@ -14,94 +14,108 @@
       <h1 class="header-name" data-i18n="optionsHeadingCommon"></h1>
     </div>
   </addon-page-header>
+  <div id="tabs" role="tablist">
+    <button type="button" role="tab" id="tab-common" aria-controls="panel-common" aria-selected="true" data-tab="common"
+            data-i18n="optionsTabCommon"></button>
+    <button type="button" role="tab" id="tab-web" aria-controls="panel-web" aria-selected="false" tabindex="-1" data-tab="web"
+            data-i18n="optionsTabWeb"></button>
+  </div>
   <div id="main">
-    <p id="unconfigured_hint" data-i18n="optionsUnconfiguredHint" hidden></p>
-    <addon-list type="extension">
-      <section>
-        <addon-card>
-          <div class="card addon web">
-            <h2 data-i18n="optionsSectionWeb"></h2>
-            <p class="help" data-i18n="optionsSectionWebHelp"></p>
-            <div class="row">
-              <label for="findnow_url" data-i18n="optionsUrl"></label>
-              <input type="url" id="findnow_url" placeholder="https://findnow.example.com/" autocomplete="off" spellcheck="false">
-              <button type="button" id="permission_grant" data-i18n="optionsPermissionGrant"></button>
+    <div id="panel-common" class="panel" role="tabpanel" aria-labelledby="tab-common">
+      <addon-list type="extension">
+        <section>
+          <addon-card>
+            <div class="card addon directories">
+              <div class="row">
+                <input type="checkbox" id="use_export_eml_dir">
+                <label for="use_export_eml_dir" data-i18n="optionsEmlExport"></label>
+                <img id="use_export_eml_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportHint"
+                     data-i18n-target="title" alt="?">
+              </div>
+              <fieldset id="export_eml_dirs">
+                <table id="export_eml_dirs_table">
+                  <tbody></tbody>
+                </table>
+                <p id="export_eml_dirs_empty" data-i18n="optionsNoDirectories"></p>
+                <button type="button" id="eml_dir_add">
+                  <img src="images/plus.svg" alt="">
+                  <span data-i18n="optionsButtonAddDirectory"></span>
+                </button>
+              </fieldset>
             </div>
-            <p id="url_invalid" class="status error" data-i18n="optionsUrlInvalid" hidden></p>
-            <p id="permission_missing" class="status warning" data-i18n="optionsPermissionMissing" hidden></p>
-            <p id="permission_ok" class="status ok" data-i18n="optionsPermissionOk" hidden></p>
-            <div class="row">
-              <label for="username" data-i18n="optionsUsername"></label>
-              <input type="text" id="username" autocomplete="username" spellcheck="false">
-            </div>
-            <div class="row">
-              <label for="password" data-i18n="optionsPassword"></label>
-              <input type="password" id="password" autocomplete="current-password">
-              <button type="button" id="toggle_password" data-i18n="optionsShowPassword"></button>
-            </div>
-            <div class="row">
-              <input type="checkbox" id="autologin">
-              <label for="autologin" data-i18n="optionsAutoLogin"></label>
-              <img class="hint" src="images/questionmark.svg" data-i18n="optionsAutoLoginHint" data-i18n-target="title" alt="?">
-            </div>
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon directories">
-            <div class="row">
-              <input type="checkbox" id="use_export_eml_dir">
-              <label for="use_export_eml_dir" data-i18n="optionsEmlExport"></label>
-              <img id="use_export_eml_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportHint"
+          </addon-card>
+          <addon-card>
+            <div class="card addon">
+              <input type="checkbox" id="use_export_eml_sub_dir">
+              <label for="use_export_eml_sub_dir" data-i18n="optionsEmlExportSub"></label>
+              <img id="use_export_eml_sub_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportSubHint"
                    data-i18n-target="title" alt="?">
+              <input type="text" id="export_eml_sub_dir" value="">
             </div>
-            <fieldset id="export_eml_dirs">
-              <table id="export_eml_dirs_table">
-                <tbody></tbody>
-              </table>
-              <p id="export_eml_dirs_empty" data-i18n="optionsNoDirectories"></p>
-              <button type="button" id="eml_dir_add">
-                <img src="images/plus.svg" alt="">
-                <span data-i18n="optionsButtonAddDirectory"></span>
-              </button>
-            </fieldset>
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="use_export_eml_sub_dir">
-            <label for="use_export_eml_sub_dir" data-i18n="optionsEmlExportSub"></label>
-            <img id="use_export_eml_sub_dir_hint" class="hint" src="images/questionmark.svg" data-i18n="optionsEmlExportSubHint"
-                 data-i18n-target="title" alt="?">
-            <input type="text" id="export_eml_sub_dir" value="">
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="add_time_checkbox" value="1">
-            <label for="add_time_checkbox" data-i18n="optionsAddTimeLabel"></label>
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="use_filename_abbreviation">
-            <label for="use_filename_abbreviation" data-i18n="optionsAbbreviation"></label>
-            <input type="text" id="filename_abbreviation" value="">
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="allow_edit_subject">
-            <label for="allow_edit_subject" data-i18n="optionsEditSubject"></label>
-          </div>
-        </addon-card>
-        <addon-card>
-          <div class="card addon">
-            <input type="checkbox" id="move_to_trash">
-            <label for="move_to_trash" data-i18n="optionsMoveToTrash"></label>
-          </div>
-        </addon-card>
-      </section>
-    </addon-list>
+          </addon-card>
+          <addon-card>
+            <div class="card addon">
+              <input type="checkbox" id="add_time_checkbox" value="1">
+              <label for="add_time_checkbox" data-i18n="optionsAddTimeLabel"></label>
+            </div>
+          </addon-card>
+          <addon-card>
+            <div class="card addon">
+              <input type="checkbox" id="use_filename_abbreviation">
+              <label for="use_filename_abbreviation" data-i18n="optionsAbbreviation"></label>
+              <input type="text" id="filename_abbreviation" value="">
+            </div>
+          </addon-card>
+          <addon-card>
+            <div class="card addon">
+              <input type="checkbox" id="allow_edit_subject">
+              <label for="allow_edit_subject" data-i18n="optionsEditSubject"></label>
+            </div>
+          </addon-card>
+          <addon-card>
+            <div class="card addon">
+              <input type="checkbox" id="move_to_trash">
+              <label for="move_to_trash" data-i18n="optionsMoveToTrash"></label>
+            </div>
+          </addon-card>
+        </section>
+      </addon-list>
+    </div>
+    <div id="panel-web" class="panel" role="tabpanel" aria-labelledby="tab-web" hidden>
+      <p id="unconfigured_hint" data-i18n="optionsUnconfiguredHint" hidden></p>
+      <addon-list type="extension">
+        <section>
+          <addon-card>
+            <div class="card addon web">
+              <h2 data-i18n="optionsSectionWeb"></h2>
+              <p class="help" data-i18n="optionsSectionWebHelp"></p>
+              <div class="row">
+                <label for="findnow_url" data-i18n="optionsUrl"></label>
+                <input type="url" id="findnow_url" placeholder="https://findnow.example.com/" autocomplete="off" spellcheck="false">
+                <button type="button" id="permission_grant" data-i18n="optionsPermissionGrant"></button>
+              </div>
+              <p id="url_invalid" class="status error" data-i18n="optionsUrlInvalid" hidden></p>
+              <p id="permission_missing" class="status warning" data-i18n="optionsPermissionMissing" hidden></p>
+              <p id="permission_ok" class="status ok" data-i18n="optionsPermissionOk" hidden></p>
+              <div class="row">
+                <label for="username" data-i18n="optionsUsername"></label>
+                <input type="text" id="username" autocomplete="username" spellcheck="false">
+              </div>
+              <div class="row">
+                <label for="password" data-i18n="optionsPassword"></label>
+                <input type="password" id="password" autocomplete="current-password">
+                <button type="button" id="toggle_password" data-i18n="optionsShowPassword"></button>
+              </div>
+              <div class="row">
+                <input type="checkbox" id="autologin">
+                <label for="autologin" data-i18n="optionsAutoLogin"></label>
+                <img class="hint" src="images/questionmark.svg" data-i18n="optionsAutoLoginHint" data-i18n-target="title" alt="?">
+              </div>
+            </div>
+          </addon-card>
+        </section>
+      </addon-list>
+    </div>
   </div>
 </div>
 <dialog id="url_change_dialog">

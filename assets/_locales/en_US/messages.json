@@ -153,6 +153,12 @@
   "optionsShowPassword": {
     "message": "Show"
   },
+  "optionsTabCommon": {
+    "message": "General"
+  },
+  "optionsTabWeb": {
+    "message": "FindNow tab"
+  },
   "optionsUnconfiguredHint": {
     "message": "Please enter the address of the FindNow web interface first."
   },

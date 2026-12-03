@@ -46,9 +46,11 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
 
 - **FindNow tab in the spaces toolbar** (#4). A new FindNow entry in the
   spaces toolbar on the left opens the FindNow web interface in a tab, like
-  the projektXD add-on. The address is set in a new "FindNow web interface"
-  card on the settings page (https only; an invalid address is marked at the
-  field). Without an address the entry opens the settings page with a hint.
+  the projektXD add-on. The settings page is split into two tabs: "General"
+  (all previous settings) and "FindNow tab". The address is set on the
+  "FindNow tab" tab (https only; an invalid address is marked at the field).
+  Without an address the entry opens the settings page on that tab with a
+  hint.
   Optionally the add-on signs in automatically with a stored user name and
   password, also again when the session has expired and the tab is shown.
   For this, access to exactly the configured address is requested ("Activate"

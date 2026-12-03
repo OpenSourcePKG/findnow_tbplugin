@@ -7,7 +7,40 @@ body {
 }
 
 #main {
-  margin-top: 20px;
+  margin-top: 16px;
+}
+
+/* tabs: "common" and "web" (FindNow tab) */
+#tabs {
+  border-bottom: 1px solid var(--in-content-box-border-color);
+  display: flex;
+  gap: 4px;
+  margin-top: 16px;
+}
+
+#tabs [role="tab"] {
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  color: inherit;
+  margin: 0 0 -1px;
+  min-width: auto;
+  padding: 6px 14px;
+}
+
+#tabs [role="tab"]:hover {
+  background-color: var(--in-content-button-background-hover);
+}
+
+#tabs [role="tab"][aria-selected="true"] {
+  border-bottom-color: var(--in-content-primary-button-background, AccentColor);
+  font-weight: 600;
+}
+
+/* same width for both panels, so switching tabs does not resize the page */
+.panel {
+  min-width: 640px;
 }
 
 .header-name {

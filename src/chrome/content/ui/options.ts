@@ -337,8 +337,59 @@ const initWeb = (settings: FindnowOptions): void => {
     });
 };
 
+/**
+ * Tabs of the settings page: "common" (saving emails) and "web" (FindNow tab).
+ * The selected tab is kept in the URL fragment, so a reload stays on it. The
+ * spaces button without a configured URL opens "web" (?unconfigured=1).
+ */
+const initTabs = (): void => {
+    const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('#tabs [role="tab"]'));
+
+    const select = (name: string, focus: boolean): void => {
+        const tab = tabs.find((candidate) => candidate.dataset.tab === name) ?? tabs[0];
+
+        for (const candidate of tabs) {
+            const selected = candidate === tab;
+
+            candidate.setAttribute('aria-selected', String(selected));
+            candidate.tabIndex = selected ? 0 : -1;
+            element(candidate.getAttribute('aria-controls')!).hidden = !selected;
+        }
+
+        if (focus) {
+            tab.focus();
+        }
+
+        history.replaceState(null, '', `#${tab.dataset.tab}`);
+    };
+
+    for (const tab of tabs) {
+        tab.addEventListener('click', () => select(tab.dataset.tab!, false));
+        tab.addEventListener('keydown', (event) => {
+            const index = tabs.indexOf(tab);
+            const next = {
+                ArrowRight: (index + 1) % tabs.length,
+                ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+                Home: 0,
+                End: tabs.length - 1
+            }[event.key];
+
+            if (next !== undefined) {
+                event.preventDefault();
+                select(tabs[next].dataset.tab!, true);
+            }
+        });
+    }
+
+    const unconfigured = new URLSearchParams(window.location.search).has('unconfigured');
+
+    element('unconfigured_hint').hidden = !unconfigured;
+    select(unconfigured ? 'web' : window.location.hash.slice(1), false);
+};
+
 const init = async(): Promise<void> => {
     translatePage();
+    initTabs();
 
     const settings = await loadSettings();
 
@@ -352,7 +403,6 @@ const init = async(): Promise<void> => {
 
     updateEnabled();
     initWeb(settings);
-    element('unconfigured_hint').hidden = !new URLSearchParams(window.location.search).has('unconfigured');
 
     for (const id of [...CHECKBOXES, ...TEXT_INPUTS].map((entry) => entry.id)) {
         input(id).addEventListener('change', () => {
