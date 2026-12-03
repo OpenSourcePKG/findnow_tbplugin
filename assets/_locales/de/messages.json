@@ -82,7 +82,7 @@
     "message": "Ablegen"
   },
   "optionsAbbreviation": {
-    "message": "Kürzel im Dateinamen:"
+    "message": "Kürzel im Dateinamen"
   },
   "optionsAddTimeLabel": {
     "message": "Uhrzeit zum Datum hinzufügen"
@@ -109,16 +109,16 @@
     "message": "Verzeichnis nicht gefunden"
   },
   "optionsEditSubject": {
-    "message": "Betreff kann mit einem Extra-Dialog geändert werden."
+    "message": "Betreff kann mit einem Extra-Dialog geändert werden"
   },
   "optionsEmlExport": {
-    "message": "Vorgabeverzeichnisse für Dateiexport:"
+    "message": "Vorgabeverzeichnisse für den Dateiexport"
   },
   "optionsEmlExportHint": {
     "message": "Bei mehreren Verzeichnissen wird beim Ablegen zuerst gefragt, in welches Verzeichnis die E-Mail abgelegt werden soll."
   },
   "optionsEmlExportSub": {
-    "message": "Unterordner für Dateiexport:"
+    "message": "Unterordner für den Dateiexport"
   },
   "optionsEmlExportSubHint": {
     "message": "Die E-Mail wird nur im hier angegebenen Unterordner abgelegt, wenn dieser bereits existiert. Wenn der Unterordner nicht existiert, wird die E-Mail direkt in dem Ordner gespeichert, der beim Ablegen ausgewählt wird."
@@ -127,13 +127,13 @@
     "message": "FindNow Einstellungen"
   },
   "optionsMoveToTrash": {
-    "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben."
+    "message": "Nach dem Ablegen die E-Mail in den Papierkorb verschieben"
   },
   "optionsNoDirectories": {
     "message": "Noch kein Vorgabeverzeichnis eingetragen."
   },
   "optionsPassword": {
-    "message": "Passwort:"
+    "message": "Passwort"
   },
   "optionsPermissionGrant": {
     "message": "Aktivieren"
@@ -144,14 +144,44 @@
   "optionsPermissionOk": {
     "message": "Zugriff erteilt"
   },
-  "optionsSectionWeb": {
-    "message": "FindNow-Weboberfläche"
+  "optionsSaved": {
+    "message": "Gespeichert"
+  },
+  "optionsSectionConnection": {
+    "message": "Verbindung"
+  },
+  "optionsSectionCredentials": {
+    "message": "Anmeldedaten"
+  },
+  "optionsSectionCredentialsHelp": {
+    "message": "Werden lokal im Thunderbird-Profil gespeichert."
+  },
+  "optionsSectionFilename": {
+    "message": "Dateiname"
+  },
+  "optionsSectionFilenameHelp": {
+    "message": "Wie die .eml-Datei benannt wird."
+  },
+  "optionsSectionStorage": {
+    "message": "Ablageort"
+  },
+  "optionsSectionStorageHelp": {
+    "message": "Wohin abgelegte E-Mails als .eml-Datei gespeichert werden."
+  },
+  "optionsSectionStore": {
+    "message": "Beim Ablegen"
+  },
+  "optionsSectionStoreHelp": {
+    "message": "Was beim Ablegen einer E-Mail zusätzlich passiert."
   },
   "optionsSectionWebHelp": {
     "message": "Die Weboberfläche wird über den FindNow-Eintrag in der linken Spaces-Leiste geöffnet."
   },
   "optionsShowPassword": {
-    "message": "Anzeigen"
+    "message": "Passwort anzeigen"
+  },
+  "optionsSubtitle": {
+    "message": "E-Mails für FindNow ablegen und die FindNow-Weboberfläche einrichten"
   },
   "optionsTabCommon": {
     "message": "Allgemein"
@@ -163,12 +193,15 @@
     "message": "Bitte zuerst die Adresse der FindNow-Weboberfläche eintragen."
   },
   "optionsUrl": {
-    "message": "URL:"
+    "message": "URL"
+  },
+  "optionsUrlHelp": {
+    "message": "Vollständige Adresse inklusive https://, z. B. https://findnow.example.com/findnow/"
   },
   "optionsUrlInvalid": {
     "message": "Ungültige URL: Nur https:// ist erlaubt."
   },
   "optionsUsername": {
-    "message": "Benutzer:"
+    "message": "Benutzer"
   }
 }

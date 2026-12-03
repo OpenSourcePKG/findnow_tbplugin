@@ -82,7 +82,7 @@
     "message": "Store mail"
   },
   "optionsAbbreviation": {
-    "message": "Abbreviation in the file name:"
+    "message": "Abbreviation in the file name"
   },
   "optionsAddTimeLabel": {
     "message": "Add time to date"
@@ -109,16 +109,16 @@
     "message": "Directory not found"
   },
   "optionsEditSubject": {
-    "message": "Subject can be changed with an extra dialog."
+    "message": "Subject can be changed with an extra dialog"
   },
   "optionsEmlExport": {
-    "message": "Default directories for file export:"
+    "message": "Default directories for file export"
   },
   "optionsEmlExportHint": {
     "message": "With more than one directory, storing an email first asks which directory to use."
   },
   "optionsEmlExportSub": {
-    "message": "Subfolder for file export:"
+    "message": "Subfolder for file export"
   },
   "optionsEmlExportSubHint": {
     "message": "The email will only be stored in the subfolder specified here if it already exists. If the subfolder does not exist, the email will be saved directly to the folder selected when the email is filed."
@@ -127,13 +127,13 @@
     "message": "FindNow Settings"
   },
   "optionsMoveToTrash": {
-    "message": "After storing, move the email to the trash folder."
+    "message": "After storing, move the email to the trash folder"
   },
   "optionsNoDirectories": {
     "message": "No default directory added yet."
   },
   "optionsPassword": {
-    "message": "Password:"
+    "message": "Password"
   },
   "optionsPermissionGrant": {
     "message": "Activate"
@@ -144,14 +144,44 @@
   "optionsPermissionOk": {
     "message": "Access granted"
   },
-  "optionsSectionWeb": {
-    "message": "FindNow web interface"
+  "optionsSaved": {
+    "message": "Saved"
+  },
+  "optionsSectionConnection": {
+    "message": "Connection"
+  },
+  "optionsSectionCredentials": {
+    "message": "Credentials"
+  },
+  "optionsSectionCredentialsHelp": {
+    "message": "Stored locally in the Thunderbird profile."
+  },
+  "optionsSectionFilename": {
+    "message": "File name"
+  },
+  "optionsSectionFilenameHelp": {
+    "message": "How the .eml file is named."
+  },
+  "optionsSectionStorage": {
+    "message": "Storage location"
+  },
+  "optionsSectionStorageHelp": {
+    "message": "Where stored emails are saved as .eml files."
+  },
+  "optionsSectionStore": {
+    "message": "When storing"
+  },
+  "optionsSectionStoreHelp": {
+    "message": "What else happens when an email is stored."
   },
   "optionsSectionWebHelp": {
     "message": "The web interface opens from the FindNow entry in the spaces toolbar on the left."
   },
   "optionsShowPassword": {
-    "message": "Show"
+    "message": "Show password"
+  },
+  "optionsSubtitle": {
+    "message": "Store emails for FindNow and set up the FindNow web interface"
   },
   "optionsTabCommon": {
     "message": "General"
@@ -163,12 +193,15 @@
     "message": "Please enter the address of the FindNow web interface first."
   },
   "optionsUrl": {
-    "message": "URL:"
+    "message": "URL"
+  },
+  "optionsUrlHelp": {
+    "message": "Full address including https://, e.g. https://findnow.example.com/findnow/"
   },
   "optionsUrlInvalid": {
     "message": "Invalid URL: only https:// is allowed."
   },
   "optionsUsername": {
-    "message": "User:"
+    "message": "User"
   }
 }

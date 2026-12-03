@@ -39,6 +39,23 @@ const TEXT_INPUTS: {id: string; key: StringKey;}[] = [
 
 const input = (id: string): HTMLInputElement => document.getElementById(id) as HTMLInputElement;
 
+let savedTimer = 0;
+
+/**
+ * Briefly show the "Saved" indicator in the page header.
+ */
+const flashSaved = (): void => {
+    const indicator = document.getElementById('save_indicator');
+
+    if (!indicator) {
+        return;
+    }
+
+    indicator.classList.add('is-visible');
+    window.clearTimeout(savedTimer);
+    savedTimer = window.setTimeout(() => indicator.classList.remove('is-visible'), 1500);
+};
+
 /**
  * Enable or disable the elements that depend on the checkboxes.
  */
@@ -105,6 +122,7 @@ const renderDirs = async(): Promise<void> => {
 const saveDirs = async(newDirs: string[]): Promise<void> => {
     dirs = newDirs;
     await updateSettings({export_eml_dir: dirs.join('\n')});
+    flashSaved();
     await renderDirs();
 };
 
@@ -123,6 +141,7 @@ const save = async(): Promise<void> => {
     }
 
     await updateSettings(changes);
+    flashSaved();
 };
 
 type PermissionsApi = {
@@ -176,6 +195,10 @@ const initWeb = (settings: FindnowOptions): void => {
 
         element('permission_ok').hidden = !granted;
         element('permission_missing').hidden = granted || pattern === null;
+
+        // the button stays, so access can be requested again; less prominent once granted
+        element('permission_grant').classList.toggle('btn-primary', !granted);
+        element('permission_grant').classList.toggle('btn-secondary', granted);
     };
 
     const saveWeb = async(): Promise<void> => {
@@ -190,6 +213,7 @@ const initWeb = (settings: FindnowOptions): void => {
             username: settings.username,
             password: settings.password,
             autologin: settings.autologin});
+        flashSaved();
         fill();
         await refreshStatus();
 
@@ -306,7 +330,10 @@ const initWeb = (settings: FindnowOptions): void => {
     });
 
     element('toggle_password').addEventListener('click', () => {
-        password.type = password.type === 'password' ? 'text' : 'password';
+        const show = password.type === 'password';
+
+        password.type = show ? 'text' : 'password';
+        element('toggle_password').classList.toggle('is-visible', show);
     });
 
     element('permission_grant').addEventListener('click', () => {
