@@ -5,6 +5,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
+## [5.0.1] — 2026-12-03
+
+Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
+
+### Changed
+
+- **Redesigned settings page.** Clearer layout with cards and switches, a
+  "Saved" indicator and a button to show the password. The note on automatic
+  sign-in (how username and password are stored and where they are sent) is
+  now shown directly below the switch instead of only as a tooltip.
+
+### Fixed
+
+- The FindNow space in the spaces toolbar is updated correctly on Thunderbird
+  153 (it is now addressed by its ID).
+- Fewer "sendRemoveListener on closed conduit" messages in the error console
+  after the background was suspended.
+
 ## [5.0] — 2026-12-03
 
 Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
