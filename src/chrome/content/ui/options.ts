@@ -1,6 +1,7 @@
 import {hostPattern, isHttpsUrl, normalizeUrl} from '../inc/FindnowWeb';
 import {FindnowOptions, loadSettings, splitDirectories, updateSettings} from '../inc/Settings';
 import {translatePage} from '../inc/Translation';
+import {refreshFavicon} from '../inc/WebTabs';
 
 type BooleanKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends boolean ? K : never}[keyof FindnowOptions];
 type StringKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends string ? K : never}[keyof FindnowOptions];
@@ -152,6 +153,8 @@ const initWeb = (settings: FindnowOptions): void => {
     const password = input('password');
     const autologin = input('autologin');
     const dialog = element<HTMLDialogElement>('url_change_dialog');
+    // URL the favicon content script was last registered for
+    let faviconUrl = settings.findnow_url;
 
     const fill = (): void => {
         url.value = settings.findnow_url;
@@ -189,6 +192,12 @@ const initWeb = (settings: FindnowOptions): void => {
             autologin: settings.autologin});
         fill();
         await refreshStatus();
+
+        // done here instead of a storage.onChanged listener in the background (#45)
+        if (settings.findnow_url !== faviconUrl) {
+            faviconUrl = settings.findnow_url;
+            await refreshFavicon();
+        }
     };
 
     // synchronous: called right before permissions.request(), which needs the user gesture

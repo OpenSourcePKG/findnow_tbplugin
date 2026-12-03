@@ -262,6 +262,20 @@ const run = async(): Promise<void> => {
     const [space] = await spaces.query({name: 'findnow_smoke'});
 
     check('space created for the launcher page', space?.name === 'findnow_smoke' && space.isSelfOwned === true, space);
+
+    // spaces.update takes the numeric space ID (a name is rejected)
+    let updateError = '';
+
+    try {
+        await spaces.update(space.id, launcherUrl, {title: 'FindNow updated',
+            defaultIcons: 'chrome/content/images/findnow-action.svg'});
+    } catch (e) {
+        updateError = String(e);
+    }
+
+    const [updated] = await spaces.query({name: 'findnow_smoke'});
+
+    check('space updated by its ID', updateError === '' && updated?.id === space.id, updateError || updated);
 };
 
 run().catch((e) => {

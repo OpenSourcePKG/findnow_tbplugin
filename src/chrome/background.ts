@@ -1,8 +1,9 @@
 import {MessageHeader} from 'mozilla-webext-types';
-import {hostPattern, instancePatterns, isLoggedIn, isOnFindnow, login} from './content/inc/FindnowWeb';
+import {isLoggedIn, isOnFindnow, login} from './content/inc/FindnowWeb';
 import {getAllMessages, getDisplayedMessages} from './content/inc/Mail';
 import {saveMessagesAsEml} from './content/inc/SaveEml';
-import {FindnowOptions, defaultDirectories, loadSettings} from './content/inc/Settings';
+import {defaultDirectories, loadSettings} from './content/inc/Settings';
+import {TabInfo, findnowTabs, hasHostAccess, refreshFavicon} from './content/inc/WebTabs';
 
 /*
  * Background (MV3 event page). Listeners are registered synchronously at the
@@ -17,10 +18,6 @@ const MENU_ID = 'findnow-store';
  */
 const SPACE_NAME = 'findnow';
 
-const FAVICON_SCRIPT_ID = 'findnow-favicon';
-
-const FAVICON_SCRIPT = 'chrome/content/scripts/favicon.js';
-
 /*
  * MV3 / Thunderbird APIs missing in the bundled (MV2) types.
  */
@@ -30,23 +27,14 @@ type RuntimeV3 = {
     getURL(path: string): string;
 };
 
-type StorageChange = {oldValue?: Partial<FindnowOptions>; newValue?: Partial<FindnowOptions>;};
-
 type ButtonProperties = {title: string; defaultIcons: string;};
 
 type SpacesApi = {
-    query(query: {name: string;}): Promise<unknown[]>;
+    query(query: {name: string;}): Promise<{id: number;}[]>;
     create(name: string, url: string, buttonProperties: ButtonProperties): Promise<unknown>;
-    update(name: string, url: string|undefined, buttonProperties: ButtonProperties): Promise<unknown>;
+    // takes the numeric space ID, not the name
+    update(spaceId: number, url: string, buttonProperties: ButtonProperties): Promise<unknown>;
 };
-
-type ScriptingApi = {
-    executeScript(injection: {target: {tabId: number;}; files: string[];}): Promise<unknown>;
-    registerContentScripts(scripts: {id: string; js: string[]; matches: string[]; runAt: string; persistAcrossSessions: boolean;}[]): Promise<void>;
-    unregisterContentScripts(filter: {ids: string[];}): Promise<void>;
-};
-
-type TabInfo = {id?: number; url?: string; status?: string;};
 
 type TabsV3 = {
     get(tabId: number): Promise<TabInfo>;
@@ -58,11 +46,8 @@ type TabsV3 = {
 
 const browserV3 = browser as unknown as {
     runtime: RuntimeV3;
-    storage: {onChanged: {addListener(listener: (changes: {findnow?: StorageChange;}, area: string) => void): void;};};
     spaces: SpacesApi;
-    scripting: ScriptingApi;
     tabs: TabsV3;
-    permissions: {contains(permissions: {origins: string[];}): Promise<boolean>;};
 };
 
 /**
@@ -129,83 +114,15 @@ const ensureSpace = async(): Promise<void> => {
     };
 
     try {
-        const existing = await browserV3.spaces.query({name: SPACE_NAME});
+        const [existing] = await browserV3.spaces.query({name: SPACE_NAME});
 
-        if (existing.length > 0) {
-            await browserV3.spaces.update(SPACE_NAME, launcherUrl, buttonProperties);
+        if (existing) {
+            await browserV3.spaces.update(existing.id, launcherUrl, buttonProperties);
         } else {
             await browserV3.spaces.create(SPACE_NAME, launcherUrl, buttonProperties);
         }
     } catch (e) {
         console.error('FindNow: creating the space failed', e);
-    }
-};
-
-/**
- * Whether the add-on may access the configured FindNow origin (granted on the
- * settings page).
- * @param {FindnowOptions} settings
- * @returns {boolean}
- */
-const hasHostAccess = async(settings: FindnowOptions): Promise<boolean> => {
-    const pattern = hostPattern(settings.findnow_url);
-
-    return pattern !== null && browserV3.permissions.contains({origins: [pattern]});
-};
-
-/**
- * Open tabs showing the FindNow instance (its directory, not just its
- * origin). Filtered here: querying by URL
- * would need the "tabs" permission, the host permission already reveals the
- * URL of these tabs.
- * @param {FindnowOptions} settings
- * @returns {TabInfo[]}
- */
-const findnowTabs = async(settings: FindnowOptions): Promise<TabInfo[]> => {
-    const tabs = await browserV3.tabs.query({});
-
-    return tabs.filter((tab) => isOnFindnow(tab.url, settings.findnow_url));
-};
-
-/**
- * (Re-)register the favicon content script for the configured instance
- * directory (not the whole origin: other web applications such as projektXD
- * may run on the same host) and put the icon on FindNow tabs that are already
- * open.
- */
-const refreshFavicon = async(): Promise<void> => {
-    try {
-        await browserV3.scripting.unregisterContentScripts({ids: [FAVICON_SCRIPT_ID]});
-    } catch {
-        // not registered yet
-    }
-
-    const settings = await loadSettings();
-    const matches = instancePatterns(settings.findnow_url);
-
-    if (matches.length === 0 || !await hasHostAccess(settings)) {
-        return;
-    }
-
-    try {
-        await browserV3.scripting.registerContentScripts([{
-            id: FAVICON_SCRIPT_ID,
-            js: [FAVICON_SCRIPT],
-            matches,
-            runAt: 'document_start',
-            persistAcrossSessions: false
-        }]);
-
-        const tabs = await findnowTabs(settings);
-
-        await Promise.all(tabs.map(async(tab) => {
-            if (tab.id !== undefined) {
-                await browserV3.scripting.executeScript({target: {tabId: tab.id},
-                    files: [FAVICON_SCRIPT]});
-            }
-        }));
-    } catch (e) {
-        console.error('FindNow: favicon script failed', e);
     }
 };
 
@@ -275,12 +192,12 @@ runtimeV3.onStartup.addListener(() => {
     autoLoginOpenTabs().then();
 });
 
-// URL or host access changed on the settings page
-browserV3.storage.onChanged.addListener(({findnow}, area) => {
-    if (area === 'local' && findnow?.oldValue?.findnow_url !== findnow?.newValue?.findnow_url) {
-        refreshFavicon().then();
-    }
-});
+/*
+ * No storage.onChanged listener here: the settings page refreshes the favicon
+ * script itself when the URL changes (see options.ts). A storage listener in
+ * the event page is torn down after the page was suspended and makes Gecko
+ * log "sendRemoveListener on closed conduit" (#45).
+ */
 
 (browser.permissions as unknown as {onAdded: {addListener(listener: () => void): void;};}).onAdded.addListener(() => {
     refreshFavicon().then();
