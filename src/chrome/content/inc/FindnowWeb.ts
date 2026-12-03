@@ -45,18 +45,6 @@ export const hostPattern = (url: string): string|null => {
 };
 
 /**
- * Whether a tab URL belongs to the configured FindNow origin.
- * @param {string|undefined} tabUrl
- * @param {string} findnowUrl
- * @returns {boolean}
- */
-export const isOnFindnow = (tabUrl: string|undefined, findnowUrl: string): boolean => {
-    const origin = isHttpsUrl(findnowUrl) ? originOf(findnowUrl) : null;
-
-    return Boolean(origin && tabUrl && (tabUrl === origin || tabUrl.startsWith(`${origin}/`)));
-};
-
-/**
  * Normalize a URL for change detection: trimmed, without trailing slashes.
  * @param {string} url
  * @returns {string}
@@ -83,6 +71,66 @@ export const apiUrl = (url: string, path: string): string => {
     base.hash = '';
 
     return new URL(path, base).href;
+};
+
+/**
+ * The instance directory of an https URL ("https://host/findnow/"), or null.
+ * Other web applications may run on the same host (e.g. projektXD under
+ * "https://host/projektxd/"), so FindNow tabs are told apart by this
+ * directory, not by the origin.
+ * @param {string} url
+ * @returns {string|null}
+ */
+export const instanceBase = (url: string): string|null => {
+    if (!isHttpsUrl(url)) {
+        return null;
+    }
+
+    return apiUrl(url, './');
+};
+
+/**
+ * Content-script match patterns for the instance directory only, e.g.
+ * ["https://host/findnow/*", "https://host/findnow"]; empty for a non-https
+ * or malformed URL.
+ * @param {string} url
+ * @returns {string[]}
+ */
+export const instancePatterns = (url: string): string[] => {
+    const base = instanceBase(url);
+
+    if (!base) {
+        return [];
+    }
+
+    const patterns = [`${base}*`];
+
+    // the directory without its trailing slash ("https://host/findnow")
+    if (new URL(base).pathname !== '/') {
+        patterns.push(base.slice(0, -1));
+    }
+
+    return patterns;
+};
+
+/**
+ * Whether a tab URL belongs to the configured FindNow instance: same origin
+ * and inside the instance directory.
+ * @param {string|undefined} tabUrl
+ * @param {string} findnowUrl
+ * @returns {boolean}
+ */
+export const isOnFindnow = (tabUrl: string|undefined, findnowUrl: string): boolean => {
+    const base = instanceBase(findnowUrl);
+
+    if (!base || !tabUrl) {
+        return false;
+    }
+
+    const dir = base.slice(0, -1);
+
+    // inside the directory, or the directory itself without the trailing slash
+    return tabUrl.startsWith(base) || (tabUrl.startsWith(dir) && (/^([?#]|$)/u).test(tabUrl.slice(dir.length)));
 };
 
 /**

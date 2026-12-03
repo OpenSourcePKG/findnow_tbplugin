@@ -1,5 +1,5 @@
 import {MessageHeader} from 'mozilla-webext-types';
-import {hostPattern, isHttpsUrl, isLoggedIn, isOnFindnow, login} from './content/inc/FindnowWeb';
+import {hostPattern, instancePatterns, isLoggedIn, isOnFindnow, login} from './content/inc/FindnowWeb';
 import {getAllMessages, getDisplayedMessages} from './content/inc/Mail';
 import {saveMessagesAsEml} from './content/inc/SaveEml';
 import {FindnowOptions, defaultDirectories, loadSettings} from './content/inc/Settings';
@@ -154,7 +154,8 @@ const hasHostAccess = async(settings: FindnowOptions): Promise<boolean> => {
 };
 
 /**
- * Open tabs showing the FindNow instance. Filtered here: querying by URL
+ * Open tabs showing the FindNow instance (its directory, not just its
+ * origin). Filtered here: querying by URL
  * would need the "tabs" permission, the host permission already reveals the
  * URL of these tabs.
  * @param {FindnowOptions} settings
@@ -167,8 +168,10 @@ const findnowTabs = async(settings: FindnowOptions): Promise<TabInfo[]> => {
 };
 
 /**
- * (Re-)register the favicon content script for the configured origin and put
- * the icon on FindNow tabs that are already open.
+ * (Re-)register the favicon content script for the configured instance
+ * directory (not the whole origin: other web applications such as projektXD
+ * may run on the same host) and put the icon on FindNow tabs that are already
+ * open.
  */
 const refreshFavicon = async(): Promise<void> => {
     try {
@@ -178,9 +181,9 @@ const refreshFavicon = async(): Promise<void> => {
     }
 
     const settings = await loadSettings();
-    const pattern = hostPattern(settings.findnow_url);
+    const matches = instancePatterns(settings.findnow_url);
 
-    if (!pattern || !isHttpsUrl(settings.findnow_url) || !await hasHostAccess(settings)) {
+    if (matches.length === 0 || !await hasHostAccess(settings)) {
         return;
     }
 
@@ -188,7 +191,7 @@ const refreshFavicon = async(): Promise<void> => {
         await browserV3.scripting.registerContentScripts([{
             id: FAVICON_SCRIPT_ID,
             js: [FAVICON_SCRIPT],
-            matches: [pattern],
+            matches,
             runAt: 'document_start',
             persistAcrossSessions: false
         }]);

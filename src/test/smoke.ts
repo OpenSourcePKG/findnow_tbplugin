@@ -10,7 +10,7 @@
 /* eslint-disable no-await-in-loop */
 import {MessageHeader} from 'mozilla-webext-types';
 import {formatDate} from '../chrome/content/inc/Filename';
-import {apiUrl, hostPattern, isOnFindnow, launcherTarget} from '../chrome/content/inc/FindnowWeb';
+import {apiUrl, hostPattern, instancePatterns, isOnFindnow, launcherTarget} from '../chrome/content/inc/FindnowWeb';
 import {getDisplayedMessages, getFullSubject} from '../chrome/content/inc/Mail';
 import {pickSaveFolder, preselectedDirectory, saveMessageAsEml, saveMessagesAsEml} from '../chrome/content/inc/SaveEml';
 import {defaultDirectories, loadSettings, updateSettings} from '../chrome/content/inc/Settings';
@@ -234,6 +234,23 @@ const run = async(): Promise<void> => {
     check('host pattern of the origin', hostPattern('https://h.example:8443/fn/') === 'https://h.example:8443/*', hostPattern('https://h.example:8443/fn/'));
     check('tab on the FindNow origin', isOnFindnow('https://h.example/fn/#/search', 'https://h.example/fn/'));
     check('tab on another origin', !isOnFindnow('https://h.example.evil/fn/', 'https://h.example/fn/') && !isOnFindnow('https://h.example/', 'http://h.example/'));
+
+    // another web application on the same host (issue #45: projektXD next to FindNow)
+    const fnTabs = ['https://h.example/fn', 'https://h.example/fn/', 'https://h.example/fn?x=1', 'https://h.example/fn#/a', 'https://h.example/fn/index.html'];
+    const foreignTabs = ['https://h.example/projektxd/', 'https://h.example/', 'https://h.example/fnx/', 'https://h.example/fn2'];
+
+    check('tabs inside the instance directory', fnTabs.every((u) => isOnFindnow(u, 'https://h.example/fn')), fnTabs);
+    check('tabs of other applications on the same host', foreignTabs.every((u) => !isOnFindnow(u, 'https://h.example/fn/index.html')), foreignTabs);
+    check('instance on the host root covers the host', isOnFindnow('https://h.example/x/', 'https://h.example/'));
+    check('content-script patterns of the instance directory', JSON.stringify(instancePatterns('https://h.example:8443/fn/index.html?x=1')) === JSON.stringify(['https://h.example:8443/fn/*', 'https://h.example:8443/fn']), instancePatterns('https://h.example:8443/fn/index.html?x=1'));
+    check('content-script pattern of a root instance', JSON.stringify(instancePatterns('https://h.example')) === JSON.stringify(['https://h.example/*']), instancePatterns('https://h.example'));
+    const deepTabs = ['https://h.example/apps/fn', 'https://h.example/apps/fn/', 'https://h.example/apps/fn/#/search'];
+    const deepForeign = ['https://h.example/apps/', 'https://h.example/apps/projektxd/', 'https://h.example/fn/'];
+
+    check('nested instance directory (host/path/path)', ['https://h.example/apps/fn', 'https://h.example/apps/fn/', 'https://h.example/apps/fn/index.html'].every((cfg) => deepTabs.every((u) => isOnFindnow(u, cfg)) && deepForeign.every((u) => !isOnFindnow(u, cfg))));
+    check('content-script patterns of a nested directory', JSON.stringify(instancePatterns('https://h.example/apps/fn')) === JSON.stringify(['https://h.example/apps/fn/*', 'https://h.example/apps/fn']), instancePatterns('https://h.example/apps/fn'));
+    check('instance on the host only', ['https://h.example', 'https://h.example/'].every((cfg) => isOnFindnow('https://h.example/', cfg) && isOnFindnow('https://h.example/#/search', cfg) && !isOnFindnow('https://other.example/', cfg)));
+    check('no content-script patterns without https', instancePatterns('http://h.example/fn/').length === 0);
 
     // the spaces API accepts the fixed launcher page
     const spaces = (browser as any).spaces;

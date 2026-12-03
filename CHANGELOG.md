@@ -74,6 +74,11 @@ Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
   characters) are still replaced.
 - Settings saved by an older version no longer miss options added later:
   stored settings are now merged with the defaults.
+- FindNow and another web application on the same host (e.g. projektXD
+  under `https://host/projektxd/`) no longer interfere (#45): the FindNow tab,
+  its icon and the automatic sign-in are bound to the directory of the
+  configured URL (`https://host/`, `https://host/findnow/`,
+  `https://host/apps/findnow/`, ...) instead of the whole host.
 
 ### Internal
 
