@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "lint:addon": "addons-linter dist",
+    "lint:webext": ": \"${WEBEXT_LINTER_PATH:?set WEBEXT_LINTER_PATH to a clone of https://github.com/thunderbird/webext-linter}\" && grunt && bash tools/webext-lint-gate.sh \"$WEBEXT_LINTER_PATH\" \"built/FindNow-$(node -p \"require('./assets/manifest.json').version\").xpi\" .webext-linter-cache",
     "typecheck": "tsc --noEmit -p src/tsconfig.json",
     "npm-check-updates": "npm-check-updates",
     "test:smoke": "test/smoke-test.sh"

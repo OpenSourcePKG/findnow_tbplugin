@@ -21,6 +21,7 @@ npx grunt                               # build → dist/ (unpacked) + built/Fin
 npm run typecheck                       # tsc --noEmit -p src/tsconfig.json
 npx eslint -c src/.eslintrc.json 'src/**/*.ts'  # code style
 npm run lint:addon                      # addons-linter on dist/ (Firefox linter: Thunderbird APIs show as UNSUPPORTED_API)
+npm run lint:webext                     # build + Thunderbird webext-linter on the XPI (needs WEBEXT_LINTER_PATH); run before every release
 docker compose up                       # Thunderbird ESR (noVNC at http://127.0.0.1:8080)
 ./redeploy.sh                           # build + install permanently into the dev container + restart
 npm run test:smoke                      # save flow in headless Thunderbird (Docker), KEEP=1 keeps the temp dir
@@ -42,6 +43,7 @@ npm run test:smoke                      # save flow in headless Thunderbird (Doc
 - `src/chrome/content/ui/options.ts` — settings page, driven by the `CHECKBOXES` / `TEXT_INPUTS` tables; `initWeb()` handles the web interface card (URL, host access via `permissions.request` inside the user gesture, credentials, auto-login, URL change dialog).
 - `src/chrome/api/findnow/` — Experiment API (`implementation.ts`, `IFindnow.d.ts`; schema in `assets/chrome/api/findnow/schema.json`): `showDirectoryPicker`, `existPath`, `saveTo`.
 - `src/test/smoke.ts` + `test/` — smoke test: replaces the background script in a test build (`test/smoke-test.sh`, `test/webpack.smoke.js`, `test/fixtures/`).
+- `tools/webext-lint-gate.sh` — webext-linter gate for `npm run lint:webext` (copy of the projektXD gate: exit 1 on errors, 2 on tool failure).
 - `src/chrome/globals.d.ts` — global `browser` type (WebExtension API + `browser.findnow`).
 - Icons: source `doc/images/findnow-icon.svg` → `doc/images/build-icons.sh` renders the committed `assets/chrome/content/images/findnow-<size>.png`; the message button uses `findnow-action.svg` (mid grey: Thunderbird ignores `theme_icons`/`context-fill` for this button).
 - `assets/` — static add-on files (`manifest.json`, `_locales`, UI, experiment schema), copied to `dist/`.

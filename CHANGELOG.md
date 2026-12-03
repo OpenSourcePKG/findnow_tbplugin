@@ -5,6 +5,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
+## [Unreleased]
+
+### Build
+
+- **Thunderbird's webext-linter before every release** (#46).
+  `npm run lint:webext` builds the XPI and checks it against Thunderbird's API
+  schemas and the ATN review policies
+  ([webext-linter](https://github.com/thunderbird/webext-linter)), using the
+  same gate script as the projektXD add-on.
+
 ## [5.0.1] — 2026-12-03
 
 Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3

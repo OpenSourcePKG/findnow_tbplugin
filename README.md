@@ -56,7 +56,28 @@ npx grunt
 ```shell
 npm run typecheck   # TypeScript type-check
 npm run lint:addon  # addons-linter on dist/
+npm run lint:webext # Thunderbird webext-linter on the built XPI (before every release)
 ```
+
+`lint:webext` builds the XPI and checks it with Thunderbird's own
+[webext-linter](https://github.com/thunderbird/webext-linter) (Thunderbird API
+schemas and the ATN review policies), the same gate as in the projektXD add-on
+(`tools/webext-lint-gate.sh`). It fails on any error-severity finding (exit 1)
+and when the tool itself fails (exit 2; it downloads its schemas into
+`.webext-linter-cache/` once a day, so it needs the network). Items for the
+human ATN reviewer are not findings; see them with `node verify.js <xpi>` in the
+linter clone.
+
+One-time setup:
+```shell
+git clone https://github.com/thunderbird/webext-linter.git
+(cd webext-linter && npm install)
+export WEBEXT_LINTER_PATH=/abs/path/to/webext-linter
+```
+
+Known finding: `experiment-not-allowed` — ATN currently does not accept new
+submissions with their own Experiment API, and FindNow needs `findnow` for file
+system access. The gate reports this error until it is settled with ATN.
 
 ## Redeploy into the dev container
 ```shell
