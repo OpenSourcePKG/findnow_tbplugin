@@ -46,6 +46,12 @@ Webpack recreates the code with the typescript compiler and puts it together cor
 ## Grunt
 The Gruntfile builds the unpacked add-on into ```dist/``` and the package ```built/FindNow-<version>.xpi```.
 The XPI is built reproducibly: the same source always yields a byte-identical file.
+When `WEBEXT_LINTER_PATH` is set (see below), the build then checks the XPI
+with Thunderbird's webext-linter: any finding fails the build, a tool failure
+(e.g. no network) only warns unless `WEBEXT_LINT_STRICT=1`. The known
+`experiment-not-allowed` finding is skipped there (`WEBEXT_LINT_ACCEPTED` in
+the Gruntfile), so all other checks still run; `npm run lint:webext` does not
+skip it.
 
 Open the Terminal:
 ```shell

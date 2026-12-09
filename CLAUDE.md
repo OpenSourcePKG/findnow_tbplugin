@@ -17,7 +17,7 @@ file) goes through the privileged Experiment API `findnow`
 
 ```bash
 npm install                             # dependencies (mozilla-webext-types via file:../)
-npx grunt                               # build → dist/ (unpacked) + built/FindNow-<version>.xpi
+npx grunt                               # build → dist/ (unpacked) + built/FindNow-<version>.xpi, then webext-linter if WEBEXT_LINTER_PATH is set (skips the accepted experiment-not-allowed)
 npm run typecheck                       # tsc --noEmit -p src/tsconfig.json
 npx eslint -c src/.eslintrc.json 'src/**/*.ts'  # code style
 npm run lint:addon                      # addons-linter on dist/ (Firefox linter: Thunderbird APIs show as UNSUPPORTED_API)

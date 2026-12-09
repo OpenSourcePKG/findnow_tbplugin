@@ -17,6 +17,10 @@ Older versions: see the
 
 ### Build
 
+- **The build checks the XPI with Thunderbird's webext-linter.** `npx grunt`
+  runs it when `WEBEXT_LINTER_PATH` is set; any finding fails the build. The
+  known `experiment-not-allowed` finding is skipped there, so all other checks
+  still run.
 - **Thunderbird's webext-linter before every release** (#46).
   `npm run lint:webext` builds the XPI and checks it against Thunderbird's API
   schemas and the ATN review policies

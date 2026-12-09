@@ -1,5 +1,18 @@
 const fs = require('fs');
+const {spawnSync} = require('child_process');
 const webpackConfig = require('./webpack.config.js');
+
+/** Gate around Thunderbird's webext-linter: exit 0 ok, 1 findings, 2 tool failure. */
+const WEBEXT_LINT_GATE = 'tools/webext-lint-gate.sh';
+const WEBEXT_LINT_CACHE = '.webext-linter-cache';
+
+/**
+ * Checks with a known, accepted finding; skipped in the build so all other
+ * checks still run. experiment-not-allowed: ATN does not accept new Experiment
+ * APIs for now, FindNow needs its own for file system access (see README).
+ * `npm run lint:webext` (release) does not skip it.
+ */
+const WEBEXT_LINT_ACCEPTED = ['experiment-not-allowed'];
 
 /**
  * Fixed timestamp for every XPI entry, so the archive does not depend on when
@@ -82,11 +95,48 @@ module.exports = (grunt) => {
     grunt.loadNpmTasks('grunt-contrib-compress');
     grunt.loadNpmTasks('grunt-webpack');
 
+    /*
+     * Check the built XPI with Thunderbird's webext-linter (API schemas + ATN
+     * review policies, projektXD issue 7). Findings fail the build. A tool failure (e.g.
+     * no network for the daily schema refresh) only warns, so offline builds
+     * still work, unless WEBEXT_LINT_STRICT=1. Skipped with a notice when no
+     * webext-linter clone is configured.
+     */
+    grunt.registerTask('webextlint', 'Check the XPI with Thunderbird\'s webext-linter', () => {
+        const linter = process.env.WEBEXT_LINTER_PATH || '';
+
+        if (!linter) {
+            grunt.log.writeln('webext-linter skipped: set WEBEXT_LINTER_PATH to a webext-linter clone.');
+            return true;
+        }
+
+        const xpi = `${outDir}FindNow-${manifestJSONContent.version}.xpi`;
+        const result = spawnSync('bash', [WEBEXT_LINT_GATE, linter, xpi, WEBEXT_LINT_CACHE, WEBEXT_LINT_ACCEPTED.join(',')], {stdio: 'inherit'});
+
+        if (result.status === 0) {
+            return true;
+        }
+
+        if (result.status === 1) {
+            grunt.fail.warn('webext-linter reported errors (see above).');
+            return false;
+        }
+
+        if (process.env.WEBEXT_LINT_STRICT === '1') {
+            grunt.fail.warn('webext-linter could not run (WEBEXT_LINT_STRICT=1).');
+            return false;
+        }
+
+        grunt.log.warn('webext-linter could not run (e.g. no network) — XPI not checked.');
+        return true;
+    });
+
     grunt.registerTask('default', [
         'clean:built',
         'clean:dist',
         'copy',
         'webpack:release',
-        'compress'
+        'compress',
+        'webextlint'
     ]);
 };
