@@ -7,6 +7,14 @@ Older versions: see the
 
 ## [Unreleased]
 
+### Fixed
+
+- **The FindNow tab icon can no longer freeze a tab.** If another add-on also
+  sets the icon of the same page (e.g. an older projektXD add-on on the same
+  host), FindNow leaves that icon alone instead of replacing it again and
+  again. Before, the two add-ons could replace each other's icon endlessly, so
+  the tab hung at full CPU load. Replacing the icon is also rate-limited.
+
 ### Build
 
 - **Thunderbird's webext-linter before every release** (#46).
