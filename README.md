@@ -1,4 +1,4 @@
-![Version](https://img.shields.io/badge/Version-5.0.1-blue)
+![Version](https://img.shields.io/badge/Version-5.0.2-blue)
 [![License: GPL 3.0](https://img.shields.io/badge/License-GPL%203.0-red.png)](https://opensource.org/licenses/GPL-3.0)
 ![Thunderbird: 140.0 - 153.*](https://img.shields.io/badge/Thunderbird-140.0--153.*-brightgreen)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)
