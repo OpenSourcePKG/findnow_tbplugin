@@ -85,6 +85,24 @@ Known finding: `experiment-not-allowed` — ATN currently does not accept new
 submissions with their own Experiment API, and FindNow needs `findnow` for file
 system access. The gate reports this error until it is settled with ATN.
 
+### Known warnings on the ATN upload page
+The upload page on addons.thunderbird.net reports the results of Mozilla's
+Firefox `addons-linter` (the same tool as `npm run lint:addon`). It only knows
+Firefox's permissions and APIs, and no manifest key switches it to Thunderbird.
+These findings are expected and can be ignored:
+
+- `/permissions: Invalid permissions "messagesDelete"` / `"messagesRead"` —
+  valid Thunderbird permissions (`messagesRead`: read and save the email,
+  `messagesDelete`: move it to the trash after saving).
+- `UNSUPPORTED_API` for `messages.*`, `messageDisplayAction.*` and `findnow.*` —
+  Thunderbird APIs and the add-on's own Experiment API.
+- `MANIFEST_FIELD_PRIVILEGED` for `/experiment_apis` — see
+  `experiment-not-allowed` above.
+- `MISSING_DATA_COLLECTION_PERMISSIONS` and the `strict_max_version` notice —
+  Firefox manifest checks; Thunderbird's webext-linter does not report them.
+
+The check that matters for the ATN review is `npm run lint:webext`.
+
 ## Redeploy into the dev container
 ```shell
 ./redeploy.sh
