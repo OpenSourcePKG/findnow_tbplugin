@@ -1,6 +1,6 @@
 ![Version](https://img.shields.io/badge/Version-5.0.2-blue)
 [![License: GPL 3.0](https://img.shields.io/badge/License-GPL%203.0-red.png)](https://opensource.org/licenses/GPL-3.0)
-![Thunderbird: 140.0 - 153.*](https://img.shields.io/badge/Thunderbird-140.0--153.*-brightgreen)
+![Thunderbird: 140.0+](https://img.shields.io/badge/Thunderbird-140.0%2B-brightgreen)
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-blue)
 ![Webpack](https://img.shields.io/badge/Webpack-yes-yellow)
 ![Grunt](https://img.shields.io/badge/Grunt-yes-yellow)
@@ -24,7 +24,7 @@ This is a project of Pegenau GmbH & Co. KG
 https://www.pegenau.de/
 
 ### Version
-* Thunderbird 140 ESR - 153.*
+* Thunderbird 140 ESR or newer
 * Manifest V3
 
 # Developer environment
@@ -49,9 +49,9 @@ The XPI is built reproducibly: the same source always yields a byte-identical fi
 When `WEBEXT_LINTER_PATH` is set (see below), the build then checks the XPI
 with Thunderbird's webext-linter: any finding fails the build, a tool failure
 (e.g. no network) only warns unless `WEBEXT_LINT_STRICT=1`. The known
-`experiment-not-allowed` finding is skipped there (`WEBEXT_LINT_ACCEPTED` in
-the Gruntfile), so all other checks still run; `npm run lint:webext` does not
-skip it.
+`experiment-not-allowed` and `experiment-missing-strict-max-version` findings
+are skipped there (`WEBEXT_LINT_ACCEPTED` in the Gruntfile), so all other
+checks still run; `npm run lint:webext` does not skip them.
 
 Open the Terminal:
 ```shell
@@ -81,9 +81,16 @@ git clone https://github.com/thunderbird/webext-linter.git
 export WEBEXT_LINTER_PATH=/abs/path/to/webext-linter
 ```
 
-Known finding: `experiment-not-allowed` — ATN currently does not accept new
-submissions with their own Experiment API, and FindNow needs `findnow` for file
-system access. The gate reports this error until it is settled with ATN.
+Known findings:
+
+- `experiment-not-allowed` — ATN currently does not accept new submissions with
+  their own Experiment API, and FindNow needs `findnow` for file system access.
+  The gate reports this error until it is settled with ATN.
+- `experiment-missing-strict-max-version` — the manifest deliberately sets no
+  `strict_max_version`, so the add-on stays installable on newer Thunderbird
+  versions. The webext-linter (and ATN policy) expects it for add-ons with an
+  Experiment API, since internal APIs can change between major versions; check
+  FindNow on every new Thunderbird release.
 
 ### Known warnings on the ATN upload page
 The upload page on addons.thunderbird.net reports the results of Mozilla's
@@ -98,8 +105,8 @@ These findings are expected and can be ignored:
   Thunderbird APIs and the add-on's own Experiment API.
 - `MANIFEST_FIELD_PRIVILEGED` for `/experiment_apis` — see
   `experiment-not-allowed` above.
-- `MISSING_DATA_COLLECTION_PERMISSIONS` and the `strict_max_version` notice —
-  Firefox manifest checks; Thunderbird's webext-linter does not report them.
+- `MISSING_DATA_COLLECTION_PERMISSIONS` — a Firefox manifest check;
+  Thunderbird's webext-linter does not report it.
 
 The check that matters for the ATN review is `npm run lint:webext`.
 

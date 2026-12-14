@@ -5,6 +5,22 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
+## [Unreleased]
+
+Requirements: Thunderbird **140 ESR or newer** · Manifest V3
+
+### Changed
+
+- **No upper Thunderbird version limit any more.** The manifest no longer sets
+  `strict_max_version`, so FindNow stays installable when Thunderbird is
+  updated beyond 153.
+
+### Build
+
+- The build's webext-linter check also skips the resulting
+  `experiment-missing-strict-max-version` finding; `npm run lint:webext` still
+  reports it.
+
 ## [5.0.2] — 2026-12-10
 
 Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3

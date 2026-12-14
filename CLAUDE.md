@@ -7,7 +7,7 @@ Instructions for working in this repository. Follow these exactly.
 
 ## Project overview
 
-FindNow Thunderbird add-on (Manifest V3, Thunderbird 140 ESR – 153.*). Saves the
+FindNow Thunderbird add-on (Manifest V3, Thunderbird 140 ESR or newer, no `strict_max_version`). Saves the
 displayed email as an `.eml` file into a folder in the file system, so FindNow
 can index it. File-system access (directory picker, path checks, writing the
 file) goes through the privileged Experiment API `findnow`
@@ -17,7 +17,7 @@ file) goes through the privileged Experiment API `findnow`
 
 ```bash
 npm install                             # dependencies (mozilla-webext-types via file:../)
-npx grunt                               # build → dist/ (unpacked) + built/FindNow-<version>.xpi, then webext-linter if WEBEXT_LINTER_PATH is set (skips the accepted experiment-not-allowed)
+npx grunt                               # build → dist/ (unpacked) + built/FindNow-<version>.xpi, then webext-linter if WEBEXT_LINTER_PATH is set (skips the accepted experiment-not-allowed and experiment-missing-strict-max-version)
 npm run typecheck                       # tsc --noEmit -p src/tsconfig.json
 npx eslint -c src/.eslintrc.json 'src/**/*.ts'  # code style
 npm run lint:addon                      # addons-linter on dist/ (Firefox linter: Thunderbird APIs show as UNSUPPORTED_API)

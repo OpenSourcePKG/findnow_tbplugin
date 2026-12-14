@@ -10,9 +10,12 @@ const WEBEXT_LINT_CACHE = '.webext-linter-cache';
  * Checks with a known, accepted finding; skipped in the build so all other
  * checks still run. experiment-not-allowed: ATN does not accept new Experiment
  * APIs for now, FindNow needs its own for file system access (see README).
- * `npm run lint:webext` (release) does not skip it.
+ * experiment-missing-strict-max-version: the manifest deliberately sets no
+ * strict_max_version, so the add-on stays installable on newer Thunderbird
+ * versions (issue 48).
+ * `npm run lint:webext` (release) does not skip them.
  */
-const WEBEXT_LINT_ACCEPTED = ['experiment-not-allowed'];
+const WEBEXT_LINT_ACCEPTED = ['experiment-not-allowed', 'experiment-missing-strict-max-version'];
 
 /**
  * Fixed timestamp for every XPI entry, so the archive does not depend on when
