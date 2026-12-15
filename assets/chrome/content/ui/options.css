@@ -662,6 +662,37 @@ body {
   line-height: 1.45;
 }
 
+.disclosure {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--fn-border);
+  border-radius: var(--fn-radius-sm);
+  background: var(--fn-bg);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.disclosure dt {
+  font-weight: 600;
+  color: var(--fn-text);
+}
+
+.disclosure dd {
+  margin: 0;
+  color: var(--fn-text-muted);
+}
+
+.disclosure-host {
+  /* one unit: wraps as a whole onto the next line, breaks only if longer than the line */
+  display: inline-block;
+  max-width: 100%;
+  color: var(--fn-text);
+  overflow-wrap: anywhere;
+}
+
 .dialog-urls {
   display: grid;
   grid-template-columns: max-content 1fr;

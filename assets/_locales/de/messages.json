@@ -203,5 +203,53 @@
   },
   "optionsUsername": {
     "message": "Benutzer"
+  },
+  "optionsSectionPrivacy": {
+    "message": "Datenschutz"
+  },
+  "optionsPrivacyWhatLabel": {
+    "message": "Was"
+  },
+  "optionsPrivacyWhereLabel": {
+    "message": "Wohin"
+  },
+  "optionsPrivacyWhenLabel": {
+    "message": "Wann"
+  },
+  "optionsPrivacyToLabel": {
+    "message": "An wen"
+  },
+  "optionsPrivacyPageLabel": {
+    "message": "Webseite"
+  },
+  "optionsPrivacyEmailHelp": {
+    "message": "Was mit einer E-Mail beim Ablegen passiert."
+  },
+  "optionsPrivacyEmailWhat": {
+    "message": "Die vollständige E-Mail als .eml-Datei (alle Kopfzeilen, Text und Anhänge)."
+  },
+  "optionsPrivacyEmailWhere": {
+    "message": "Nur in einen selbst gewählten Ordner auf diesem Computer oder im Netzwerk. Das Add-on sendet keine E-Mails an FindNow oder andere Server; FindNow indexiert die Dateien selbst aus diesem Ordner."
+  },
+  "optionsPrivacyEmailWhen": {
+    "message": "Nur beim Klick auf „Ablegen“ in einer geöffneten E-Mail oder im Kontextmenü der Nachrichtenliste. Im Hintergrund wird nichts abgelegt; das Add-on erhebt keine Telemetrie."
+  },
+  "optionsPrivacyWebHelp": {
+    "message": "Was das Add-on an die FindNow-Weboberfläche sendet."
+  },
+  "optionsPrivacyWebWhat": {
+    "message": "Nur für die automatische Anmeldung: Benutzername und Passwort sowie eine Abfrage, ob Sie angemeldet sind. Keine E-Mails und keine anderen Daten."
+  },
+  "optionsPrivacyWebWhen": {
+    "message": "Nur bei eingeschalteter automatischer Anmeldung, wenn ein FindNow-Tab geladen oder aktiviert wird. Angemeldet wird nur, wenn Sie abgemeldet sind."
+  },
+  "optionsPrivacyWebTo": {
+    "message": "Ausschließlich an die eingetragene FindNow-Adresse, per https:"
+  },
+  "optionsPrivacyWebNoHost": {
+    "message": "(noch keine Adresse eingetragen)"
+  },
+  "optionsPrivacyWebPage": {
+    "message": "Auf den FindNow-Seiten zeigt das Add-on nur das FindNow-Symbol im Tab an; es liest nichts von der Seite."
   }
 }

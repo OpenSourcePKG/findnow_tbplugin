@@ -1,4 +1,4 @@
-import {hostPattern, isHttpsUrl, normalizeUrl} from '../inc/FindnowWeb';
+import {hostPattern, isHttpsUrl, normalizeUrl, originOf} from '../inc/FindnowWeb';
 import {FindnowOptions, loadSettings, splitDirectories, updateSettings} from '../inc/Settings';
 import {translatePage} from '../inc/Translation';
 import {refreshFavicon} from '../inc/WebTabs';
@@ -182,6 +182,10 @@ const initWeb = (settings: FindnowOptions): void => {
         password.value = '';
         password.placeholder = settings.password ? '••••••••' : '';
         autologin.checked = settings.autologin;
+
+        // privacy card: the only place sign-in data is sent to
+        const origin = isHttpsUrl(settings.findnow_url) ? originOf(settings.findnow_url) : null;
+        element('privacy_web_host').textContent = origin ?? browser.i18n.getMessage('optionsPrivacyWebNoHost');
     };
 
     const showInvalid = (invalid: boolean): void => {

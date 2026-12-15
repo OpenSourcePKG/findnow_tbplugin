@@ -9,6 +9,14 @@ Older versions: see the
 
 Requirements: Thunderbird **140 ESR or newer** · Manifest V3
 
+### Added
+
+- **Privacy notes on the settings page.** The "General" tab explains that
+  stored emails only go into the chosen folder and are never sent to a server
+  (and that there is no telemetry). The "FindNow tab" tab explains what is sent
+  to the web interface: only the credentials for automatic sign-in, only to the
+  configured https address, which is shown there.
+
 ### Changed
 
 - **No upper Thunderbird version limit any more.** The manifest no longer sets

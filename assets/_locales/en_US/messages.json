@@ -203,5 +203,53 @@
   },
   "optionsUsername": {
     "message": "User"
+  },
+  "optionsSectionPrivacy": {
+    "message": "Privacy"
+  },
+  "optionsPrivacyWhatLabel": {
+    "message": "What"
+  },
+  "optionsPrivacyWhereLabel": {
+    "message": "Where"
+  },
+  "optionsPrivacyWhenLabel": {
+    "message": "When"
+  },
+  "optionsPrivacyToLabel": {
+    "message": "To whom"
+  },
+  "optionsPrivacyPageLabel": {
+    "message": "Web page"
+  },
+  "optionsPrivacyEmailHelp": {
+    "message": "What happens to an email when you store it."
+  },
+  "optionsPrivacyEmailWhat": {
+    "message": "The complete email as an .eml file (all headers, text and attachments)."
+  },
+  "optionsPrivacyEmailWhere": {
+    "message": "Only into a folder on this computer or your network that you choose. The add-on does not send emails to FindNow or any other server; FindNow indexes the files from that folder itself."
+  },
+  "optionsPrivacyEmailWhen": {
+    "message": "Only when you click “Store mail” in an opened email or “Store” in the context menu of the message list. Nothing is stored in the background; the add-on collects no telemetry."
+  },
+  "optionsPrivacyWebHelp": {
+    "message": "What the add-on sends to the FindNow web interface."
+  },
+  "optionsPrivacyWebWhat": {
+    "message": "Only for automatic sign-in: your user name and password, and a request whether you are signed in. No emails and no other data."
+  },
+  "optionsPrivacyWebWhen": {
+    "message": "Only while automatic sign-in is on, when a FindNow tab has loaded or is activated. The add-on signs in only if you are signed out."
+  },
+  "optionsPrivacyWebTo": {
+    "message": "Only to the configured FindNow address, over https:"
+  },
+  "optionsPrivacyWebNoHost": {
+    "message": "(no address configured yet)"
+  },
+  "optionsPrivacyWebPage": {
+    "message": "On the FindNow pages the add-on only shows the FindNow icon in the tab; it reads nothing from the page."
   }
 }
