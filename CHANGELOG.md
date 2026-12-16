@@ -5,7 +5,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
-## [Unreleased]
+## [5.0.3] — 2026-12-16
 
 Requirements: Thunderbird **140 ESR or newer** · Manifest V3
 
