@@ -5,6 +5,21 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
+## [Unreleased]
+
+Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3
+
+### Changed
+
+- **`strict_max_version` is back (153.\*).** The upload to addons.thunderbird.net
+  rejects add-ons with an Experiment API that set no upper version limit
+  (issue 48), so the change from 5.0.3 is reverted.
+
+### Build
+
+- The build's webext-linter check no longer skips
+  `experiment-missing-strict-max-version`.
+
 ## [5.0.3] — 2026-12-16
 
 Requirements: Thunderbird **140 ESR or newer** · Manifest V3
