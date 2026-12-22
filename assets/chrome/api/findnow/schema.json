@@ -56,6 +56,22 @@
         ]
       },
       {
+        "name": "setFullscreenPages",
+        "type": "function",
+        "description": "Allow the fullscreen API of web content on these pages (replaces the previous list, an empty list turns it off).",
+        "async": true,
+        "parameters": [
+          {
+            "name": "matches",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Match patterns of the pages."
+          }
+        ]
+      },
+      {
         "name": "saveTo",
         "type": "function",
         "description": "Save the email to a eml file.",

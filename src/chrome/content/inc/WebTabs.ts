@@ -2,7 +2,7 @@ import {hostPattern, instancePatterns, isOnFindnow} from './FindnowWeb';
 import {FindnowOptions, loadSettings} from './Settings';
 
 /*
- * FindNow tabs and the favicon content script. Used by the background (install,
+ * FindNow tabs, the favicon content script and fullscreen support. Used by the background (install,
  * start, host access granted) and by the settings page (URL changed).
  */
 
@@ -89,5 +89,20 @@ export const refreshFavicon = async(): Promise<void> => {
         }));
     } catch (e) {
         console.error('FindNow: favicon script failed', e);
+    }
+};
+
+/**
+ * Let the FindNow pages use the browser's fullscreen API (#51): Thunderbird
+ * itself ignores fullscreen requests of web content. Limited to the instance
+ * directory, like the favicon script; needs no host access.
+ */
+export const refreshFullscreen = async(): Promise<void> => {
+    const settings = await loadSettings();
+
+    try {
+        await browser.findnow.setFullscreenPages(instancePatterns(settings.findnow_url));
+    } catch (e) {
+        console.error('FindNow: fullscreen support failed', e);
     }
 };

@@ -83,7 +83,7 @@ export WEBEXT_LINTER_PATH=/abs/path/to/webext-linter
 
 Known finding: `experiment-not-allowed` — ATN currently does not accept new
 submissions with their own Experiment API, and FindNow needs `findnow` for file
-system access. The gate reports this error until it is settled with ATN.
+system access and for fullscreen in the FindNow tab. The gate reports this error until it is settled with ATN.
 
 `strict_max_version` is required: add-ons with an Experiment API are rejected
 on upload without it (issue 48). Raise it after checking FindNow on each new

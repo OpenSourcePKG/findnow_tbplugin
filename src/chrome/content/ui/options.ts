@@ -1,7 +1,7 @@
 import {hostPattern, isHttpsUrl, normalizeUrl, originOf} from '../inc/FindnowWeb';
 import {FindnowOptions, loadSettings, splitDirectories, updateSettings} from '../inc/Settings';
 import {translatePage} from '../inc/Translation';
-import {refreshFavicon} from '../inc/WebTabs';
+import {refreshFavicon, refreshFullscreen} from '../inc/WebTabs';
 
 type BooleanKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends boolean ? K : never}[keyof FindnowOptions];
 type StringKey = {[K in keyof FindnowOptions]: FindnowOptions[K] extends string ? K : never}[keyof FindnowOptions];
@@ -225,6 +225,7 @@ const initWeb = (settings: FindnowOptions): void => {
         if (settings.findnow_url !== faviconUrl) {
             faviconUrl = settings.findnow_url;
             await refreshFavicon();
+            await refreshFullscreen();
         }
     };
 

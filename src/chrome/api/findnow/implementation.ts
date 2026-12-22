@@ -4,6 +4,10 @@ import {IFindnow, SaveToOptions} from './IFindnow';
 declare const Components: C;
 declare const Services: S;
 declare const ExtensionAPI: any;
+declare const ChromeUtils: {
+    registerWindowActor(name: string, options: object): void;
+    unregisterWindowActor(name: string): void;
+};
 
 const {classes: Cc, interfaces: Ci} = Components;
 
@@ -11,6 +15,33 @@ const {classes: Cc, interfaces: Ci} = Components;
  * nsIFileOutputStream flags: PR_WRONLY (0x02) | PR_CREATE_FILE (0x08) | PR_TRUNCATE (0x20).
  */
 const WRITE_CREATE_TRUNCATE = 0x2A;
+
+/**
+ * Name of the fullscreen JSWindowActor pair (FullscreenParent.ts / FullscreenChild.ts).
+ */
+const FULLSCREEN_ACTOR = 'FindnowFullscreen';
+
+/**
+ * chrome:// package of the actor modules: JSWindowActor modules need a
+ * chrome:// or resource:// URL, which content processes can load as well.
+ */
+const CHROME_PACKAGE = 'findnow';
+
+/**
+ * Registration of the chrome:// package (null while the actor is not registered).
+ */
+let chromeHandle: {destruct(): void;}|null = null;
+
+/**
+ * Unregister the fullscreen actor and the chrome:// package, if registered.
+ */
+const unregisterFullscreen = (): void => {
+    if (chromeHandle) {
+        ChromeUtils.unregisterWindowActor(FULLSCREEN_ACTOR);
+        chromeHandle.destruct();
+        chromeHandle = null;
+    }
+};
 
 /**
  * An nsIFile for a path (the file does not need to exist).
@@ -55,6 +86,14 @@ const getParentContext = (): BrowsingContext|null => {
 export default class implementation extends ExtensionAPI {
 
     public extension!: ExtensionMail;
+
+    /**
+     * Add-on disabled, updated or uninstalled: remove the fullscreen actor.
+     * Its modules stay cached until Thunderbird restarts.
+     */
+    public onShutdown(): void {
+        unregisterFullscreen();
+    }
 
     public getAPI(): {findnow: IFindnow;} {
         return {
@@ -101,6 +140,41 @@ export default class implementation extends ExtensionAPI {
                     } catch (e) {
                         console.warn('FindNow: invalid path', path, e);
                         return false;
+                    }
+                },
+
+                setFullscreenPages: async(matches: string[]): Promise<void> => {
+                    unregisterFullscreen();
+
+                    if (matches.length === 0) {
+                        return;
+                    }
+
+                    const aomStartup = Cc['@mozilla.org/addons/addon-manager-startup;1'].getService(Ci.amIAddonManagerStartup);
+                    const manifestUri = Services.io.newURI(this.extension.rootURI.resolve('manifest.json'));
+                    const base = `chrome://${CHROME_PACKAGE}/content/`;
+
+                    chromeHandle = aomStartup.registerChrome(manifestUri, [['content', CHROME_PACKAGE, 'chrome/api/findnow/']]);
+
+                    try {
+                        ChromeUtils.registerWindowActor(FULLSCREEN_ACTOR, {
+                            parent: {esModuleURI: `${base}FullscreenParent.sys.mjs`},
+                            child: {
+                                esModuleURI: `${base}FullscreenChild.sys.mjs`,
+                                events: {
+                                    'MozDOMFullscreen:Request': {},
+                                    'MozDOMFullscreen:Exit': {},
+                                    'MozDOMFullscreen:Exited': {}
+                                }
+                            },
+                            // top-level FindNow pages only
+                            matches,
+                            allFrames: false
+                        });
+                    } catch (e) {
+                        chromeHandle.destruct();
+                        chromeHandle = null;
+                        console.error('FindNow: registering the fullscreen support failed', e);
                     }
                 },
 

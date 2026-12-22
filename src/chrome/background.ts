@@ -3,7 +3,7 @@ import {isLoggedIn, isOnFindnow, login} from './content/inc/FindnowWeb';
 import {getAllMessages, getDisplayedMessages} from './content/inc/Mail';
 import {saveMessagesAsEml} from './content/inc/SaveEml';
 import {defaultDirectories, loadSettings} from './content/inc/Settings';
-import {TabInfo, findnowTabs, hasHostAccess, refreshFavicon} from './content/inc/WebTabs';
+import {TabInfo, findnowTabs, hasHostAccess, refreshFavicon, refreshFullscreen} from './content/inc/WebTabs';
 
 /*
  * Background (MV3 event page). Listeners are registered synchronously at the
@@ -183,12 +183,14 @@ runtimeV3.onInstalled.addListener(() => {
     createMenu().then();
     ensureSpace().then();
     refreshFavicon().then();
+    refreshFullscreen().then();
 });
 
 runtimeV3.onStartup.addListener(() => {
     createMenu().then();
     ensureSpace().then();
     refreshFavicon().then();
+    refreshFullscreen().then();
     autoLoginOpenTabs().then();
 });
 

@@ -75,5 +75,37 @@ module.exports = [
         optimization:{
             minimize: false
         }
+    },
+    {
+        // JSWindowActor modules of the experiment (ES modules)
+        name: 'experiment-actors',
+        mode,
+        entry: {
+            'FullscreenParent': './src/chrome/api/findnow/FullscreenParent.ts',
+            'FullscreenChild': './src/chrome/api/findnow/FullscreenChild.ts'
+        },
+        experiments: {
+            outputModule: true
+        },
+        output: {
+            filename: '[name].sys.mjs',
+            path: path.join(outputPath, 'chrome', 'api', 'findnow'),
+            module: true,
+            chunkFormat: 'module',
+            library: {
+                type: 'module'
+            }
+        },
+        module: {
+            rules: [
+                ...tsLoaderRules
+            ]
+        },
+        resolve: {
+            extensions
+        },
+        optimization: {
+            minimize: false
+        }
     }
 ];

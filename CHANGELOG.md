@@ -5,6 +5,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/).
 Older versions: see the
 [version history on addons.thunderbird.net](https://addons.thunderbird.net/addon/findnow/versions/).
 
+## [Unreleased]
+
+### Fixed
+
+- **Fullscreen in the FindNow tab** (issue 51). The web interface can show
+  elements in fullscreen (e.g. an email), but Thunderbird ignores the
+  fullscreen requests of web pages. The add-on now handles them for the
+  configured FindNow address only: the Thunderbird window goes fullscreen and
+  hides its tab bar, spaces toolbar and address bar; Escape or the page's
+  button leaves fullscreen again.
+
 ## [5.0.4] — 2026-12-17
 
 Requirements: Thunderbird **140 ESR – 153.\*** · Manifest V3

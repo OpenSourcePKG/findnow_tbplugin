@@ -36,6 +36,13 @@ export declare interface IFindnow {
     existPath(path: string): Promise<boolean>;
 
     /**
+     * Let web content on these pages use the fullscreen API (Thunderbird has
+     * no handler of its own for it). Replaces the previous list.
+     * @param {string[]} matches - Match patterns, empty to turn it off.
+     */
+    setFullscreenPages(matches: string[]): Promise<void>;
+
+    /**
      * Write the raw source of a message to a file.
      * @param {number} messageId - Only messages known to Thunderbird can be saved.
      * @param {SaveToOptions} options
